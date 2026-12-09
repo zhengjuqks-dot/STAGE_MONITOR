@@ -192,7 +192,7 @@
     </section>
 
     <!-- =================================================================== -->
-    <!-- BOTTOM SECTION: EXACT 2-IMAGE MATCH (NO EXTRA HEADER LABEL)         -->
+    <!-- BOTTOM SECTION: TYPOGRAPHY & COLOR (LEFT) + TIMER & OUTPUT (RIGHT)  -->
     <!-- =================================================================== -->
     <section class="shrink-0 grid grid-cols-1 lg:grid-cols-12 gap-2.5 items-stretch">
 
@@ -842,7 +842,7 @@
     }
 
     // =========================================================================
-    // EXTERNAL STAGE WINDOW LAUNCH & SYNC
+    // EXTERNAL STAGE WINDOW LAUNCH & SYNC (1:1 DIRECT OPENER RENDERER)
     // =========================================================================
     let stageWindowRef = null;
     const syncChannel = ('BroadcastChannel' in window)
@@ -944,178 +944,16 @@
       }
     }
 
-    function pad2(n) { return String(Math.max(0, Math.floor(n))).padStart(2, '0'); }
-    function formatMMSS(sec) {
-      const s = Math.max(0, Math.floor(Number(sec) || 0));
-      return pad2(Math.floor(s / 60)) + ':' + pad2(s % 60);
-    }
-    function formatClockHHMMSS(ms) {
-      const d = new Date(ms);
-      return pad2(d.getHours()) + ':' + pad2(d.getMinutes()) + ':' + pad2(d.getSeconds());
-    }
-    function escapeHTML(str) {
-      return String(str || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
-    }
-
-    function computeTimerDisplay(st, nowMs) {
-      if (st.timerMode === 'CLOCK') {
-        return { text: formatClockHHMMSS(nowMs), label: 'TIME', colorHex: '#FFFFFF', isEightChars: true };
-      }
-      if (st.timerMode === 'COUNTDOWN') {
-        let remSec = Number(st.timerRemainingSec) || 0;
-        if (st.timerRunning && st.timerEndTimestamp) {
-          const diffMs = Number(st.timerEndTimestamp) - nowMs;
-          remSec = diffMs > 0 ? Math.ceil(diffMs / 1000) : 0;
-        }
-        let colorHex = '#FFFFFF';
-        if (remSec === 0) colorHex = '#CC0000';
-        else if (remSec <= 10) colorHex = '#F59E0B';
-        return { text: formatMMSS(remSec), label: 'REM', colorHex, isEightChars: false };
-      }
-      let elapsedSec = Number(st.timerElapsedBaseSec) || 0;
-      if (st.timerRunning && st.timerElapsedStartTimestamp) {
-        elapsedSec += Math.floor(Math.max(0, nowMs - Number(st.timerElapsedStartTimestamp)) / 1000);
-      }
-      return { text: formatMMSS(elapsedSec), label: 'ELAPSED', colorHex: '#FFFFFF', isEightChars: false };
-    }
-
-    function parseLyrics(rawText) {
-      const lines = (rawText || '').split('\\n');
-      const result = [];
-      lines.forEach((raw) => {
-        const trimmed = raw.trim();
-        if (!trimmed) return;
-        const secMatch = trimmed.match(/^-{2,}\\s*(.+?)\\s*-{2,}$/);
-        if (secMatch) { result.push({ type: 'SECTION', part: '', text: secMatch[1] }); return; }
-        const bracketMatch = trimmed.match(/^\\[([^\\]]+)\\]\\s*(.*)$/);
-        if (bracketMatch) { result.push({ type: 'LYRIC', part: bracketMatch[1].trim(), text: bracketMatch[2].trim() }); return; }
-        const colonMatch = trimmed.match(/^([가-힣a-zA-Z0-9_]{1,12})\\s*:\\s*(.+)$/);
-        if (colonMatch) { result.push({ type: 'LYRIC', part: colonMatch[1].trim(), text: colonMatch[2].trim() }); return; }
-        result.push({ type: 'LYRIC', part: '', text: trimmed });
-      });
-      return result.length > 0 ? result : [{ type: 'LYRIC', part: '', text: '' }];
-    }
-
     function renderExternal() {
-      if (!remoteState) return;
-      const st = remoteState;
       const root = document.getElementById('external-stage-root');
+      if (!root) return;
+      const st = remoteState || (window.opener && window.opener.state);
+      if (!st) return;
+
       const W = Math.max(200, root.clientWidth || window.innerWidth || 1920);
-      const scale = W / 1920;
-
-      const song = st.setlist[st.currentSongIndex] || { title: '', key: '', bpm: '', rawLyrics: '' };
-      const lines = parseLyrics(song.rawLyrics);
-      const safeLineIdx = Math.min(Math.max(0, st.currentLineIndex), lines.length - 1);
-      const timerInfo = computeTimerDisplay(st, Date.now());
-      const mirrorStyle = st.mirror ? 'transform: scaleX(-1);' : '';
-
-      const padOuter = (W * 0.028).toFixed(2);
-      const headerPadBottom = (W * 0.012).toFixed(2);
-      const headerNumPx = (W * 0.014).toFixed(2);
-      const headerTitlePx = (W * 0.021).toFixed(2);
-      const headerMetaPx = (W * 0.015).toFixed(2);
-      const headerTimerPx = (W * 0.020).toFixed(2);
-
-      if (st.cueMode === 'STOP') {
-        root.innerHTML = '<div style="width:100%; height:100%; background:#000000; display:flex; align-items:center; justify-content:center; ' + mirrorStyle + '"><div style="color:#CC0000; font-size:' + (W * 0.23).toFixed(2) + 'px; font-weight:900; letter-spacing:0.04em; line-height:1;">STOP</div></div>';
-        return;
+      if (window.opener && typeof window.opener.buildStageHTMLByWidth === 'function') {
+        root.innerHTML = window.opener.buildStageHTMLByWidth(st, W);
       }
-      if (st.cueMode === 'BLACKOUT') {
-        root.innerHTML = '<div style="width:100%; height:100%; background:#000000;"></div>';
-        return;
-      }
-      if (st.cueMode === 'TALK' || st.cueMode === 'STANDBY') {
-        const isTalk = st.cueMode === 'TALK';
-        const mainText = isTalk ? 'TALK / MC' : 'STANDBY';
-        const mainColor = isTalk ? '#FBBF24' : '#22D3EE';
-        const subText = isTalk ? '멘트 진행 중' : '다음 곡 준비 대기';
-        root.innerHTML = '<div style="width:100%; height:100%; background:#000000; display:flex; flex-direction:column; justify-content:space-between; padding:' + padOuter + 'px; ' + mirrorStyle + '">' +
-          '<div style="display:grid; grid-template-columns:1fr auto 1fr; align-items:center; border-bottom:1px solid #27272a; padding-bottom:' + headerPadBottom + 'px;">' +
-            '<div></div>' +
-            '<div style="text-align:center; font-weight:800; color:#e4e4e7; font-size:' + headerTitlePx + 'px;">' + escapeHTML(song.title) + '</div>' +
-            '<div style="text-align:right; font-family:\\'JetBrains Mono\\',monospace; font-weight:700; font-size:' + headerTimerPx + 'px; color:' + timerInfo.colorHex + ';">' + (st.showTimerOnMonitor ? timerInfo.text : '') + '</div>' +
-          '</div>' +
-          '<div style="flex:1; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:' + (W * 0.015).toFixed(2) + 'px;">' +
-            '<div style="font-weight:900; color:' + mainColor + '; font-size:' + (W * 0.13).toFixed(2) + 'px; line-height:1.05; letter-spacing:0.03em;">' + mainText + '</div>' +
-            '<div style="font-weight:700; color:#a1a1aa; font-size:' + (W * 0.026).toFixed(2) + 'px;">' + subText + '</div>' +
-          '</div><div style="height:' + (W * 0.01).toFixed(2) + 'px;"></div></div>';
-        return;
-      }
-      if (st.fullscreenTimer) {
-        const hugeTimerPx = (W * (timerInfo.isEightChars ? 0.155 : 0.21)).toFixed(2);
-        root.innerHTML = '<div style="width:100%; height:100%; background:#000000; display:flex; flex-direction:column; justify-content:space-between; padding:' + padOuter + 'px; ' + mirrorStyle + '">' +
-          '<div style="display:grid; grid-template-columns:1fr auto 1fr; align-items:center; border-bottom:1px solid #27272a; padding-bottom:' + headerPadBottom + 'px;">' +
-            '<div></div>' +
-            '<div style="text-align:center; font-weight:800; color:#f4f4f5; font-size:' + headerTitlePx + 'px;">' + escapeHTML(song.title) + '</div>' +
-            '<div style="text-align:right; font-family:\\'JetBrains Mono\\',monospace; font-weight:700; color:#71717a; font-size:' + headerNumPx + 'px;">' + timerInfo.label + '</div>' +
-          '</div>' +
-          '<div style="flex:1; display:flex; align-items:center; justify-content:center;">' +
-            '<div style="font-family:\\'JetBrains Mono\\',monospace; font-weight:800; font-size:' + hugeTimerPx + 'px; line-height:1; letter-spacing:-0.03em; color:' + timerInfo.colorHex + ';">' + timerInfo.text + '</div>' +
-          '</div><div style="height:' + (W * 0.005).toFixed(2) + 'px;"></div></div>';
-        return;
-      }
-
-      const activeLyricPx = ((st.lyricSizePx || 120) * scale).toFixed(2);
-      const activePartPx = ((st.partSizePx || 56) * scale).toFixed(2);
-      const nextLyricPx = (activeLyricPx * 0.62).toFixed(2);
-      const nextPartPx = (activePartPx * 0.65).toFixed(2);
-      const partWeight = st.partBold ? '900' : '400';
-
-      const rowGapActive = (W * 0.020).toFixed(2);
-      const rowGapNext = (W * 0.018).toFixed(2);
-      const sectionGap = (W * 0.024).toFixed(2);
-      const upcomingStackGap = (W * 0.014).toFixed(2);
-      const upcomingPadTop = (W * 0.008).toFixed(2);
-      const bodyPadX = (W * 0.015).toFixed(2);
-
-      const currentItem = lines[safeLineIdx];
-      const upcomingItems = lines.slice(safeLineIdx + 1, safeLineIdx + 1 + st.nextLinesCount);
-
-      const metaBadges = [
-        song.key ? '<span style="color:#22d3ee;">[' + escapeHTML(song.key) + ']</span>' : '',
-        song.bpm ? '<span style="color:#fbbf24;">' + escapeHTML(song.bpm) + ' BPM</span>' : ''
-      ].filter(Boolean).join(' ');
-
-      const renderActive = (item) => {
-        if (item.type === 'SECTION') {
-          return '<div style="width:100%; text-align:center; padding:' + (W * 0.01).toFixed(2) + 'px 0;"><span style="font-family:\\'JetBrains Mono\\',monospace; font-weight:800; letter-spacing:0.1em; color:#fbbf24; font-size:' + (activeLyricPx * 0.65).toFixed(2) + 'px;">— ' + escapeHTML(item.text) + ' —</span></div>';
-        }
-        const pColor = item.part ? (st.partColors[item.part] || '#39FF14') : '#FFFFFF';
-        return '<div style="display:flex; align-items:baseline; gap:' + rowGapActive + 'px; width:100%;">' +
-          (item.part ? '<span style="flex-shrink:0; line-height:1.25; color:' + pColor + '; font-size:' + activePartPx + 'px; font-weight:' + partWeight + ';">' + escapeHTML(item.part) + '</span>' : '') +
-          '<span style="font-weight:900; line-height:1.32; word-break:keep-all; color:' + st.lyricColor + '; font-size:' + activeLyricPx + 'px;">' + escapeHTML(item.text) + '</span>' +
-        '</div>';
-      };
-
-      const renderUpcoming = (item) => {
-        if (item.type === 'SECTION') {
-          return '<div style="width:100%; opacity:0.5;"><span style="font-family:\\'JetBrains Mono\\',monospace; font-weight:700; color:#fbbf24; font-size:' + (nextLyricPx * 0.7).toFixed(2) + 'px;">— ' + escapeHTML(item.text) + ' —</span></div>';
-        }
-        const pColor = item.part ? (st.partColors[item.part] || '#39FF14') : '#A1A1AA';
-        return '<div style="display:flex; align-items:baseline; gap:' + rowGapNext + 'px; width:100%; opacity:0.45;">' +
-          (item.part ? '<span style="flex-shrink:0; line-height:1.25; color:' + pColor + '; font-size:' + nextPartPx + 'px; font-weight:' + partWeight + ';">' + escapeHTML(item.part) + '</span>' : '') +
-          '<span style="font-weight:700; line-height:1.32; color:#e4e4e7; word-break:keep-all; font-size:' + nextLyricPx + 'px;">' + escapeHTML(item.text) + '</span>' +
-        '</div>';
-      };
-
-      const progressPct = lines.length > 1 ? Math.round(((safeLineIdx + 1) / lines.length) * 100) : 100;
-      const barHeight = Math.max(3, Math.round(W * 0.0035));
-
-      root.innerHTML = '<div style="width:100%; height:100%; background:#000000; display:flex; flex-direction:column; justify-content:space-between; padding:' + padOuter + 'px; ' + mirrorStyle + '">' +
-        '<div style="display:grid; grid-template-columns:1fr auto 1fr; align-items:center; border-bottom:1px solid rgba(39,39,42,0.9); padding-bottom:' + headerPadBottom + 'px; gap:' + (W * 0.01).toFixed(2) + 'px;">' +
-          '<div style="font-family:\\'JetBrains Mono\\',monospace; font-weight:700; color:#71717a; font-size:' + headerNumPx + 'px;">#' + (st.currentSongIndex + 1) + '/' + st.setlist.length + '</div>' +
-          '<div style="text-align:center; display:flex; align-items:center; justify-content:center; gap:' + (W * 0.01).toFixed(2) + 'px; flex-wrap:wrap;">' +
-            '<span style="font-weight:800; color:#ffffff; font-size:' + headerTitlePx + 'px;">' + escapeHTML(song.title) + '</span>' +
-            '<span style="font-family:\\'JetBrains Mono\\',monospace; font-weight:700; font-size:' + headerMetaPx + 'px;">' + metaBadges + '</span>' +
-          '</div>' +
-          '<div style="text-align:right; font-family:\\'JetBrains Mono\\',monospace; font-weight:800; font-size:' + headerTimerPx + 'px; color:' + timerInfo.colorHex + ';">' + (st.showTimerOnMonitor ? timerInfo.text : '') + '</div>' +
-        '</div>' +
-        '<div style="flex:1; display:flex; flex-direction:column; justify-content:center; gap:' + sectionGap + 'px; padding:0 ' + bodyPadX + 'px; overflow:hidden;">' +
-          renderActive(currentItem) +
-          (upcomingItems.length > 0 ? '<div style="display:flex; flex-direction:column; gap:' + upcomingStackGap + 'px; padding-top:' + upcomingPadTop + 'px;">' + upcomingItems.map(renderUpcoming).join('') + '</div>' : '') +
-        '</div>' +
-        '<div style="width:100%; height:' + barHeight + 'px; background:#18181b; border-radius:999px; overflow:hidden;"><div style="height:100%; background:#06b6d4; width:' + progressPct + '%; transition:width 0.15s ease;"></div></div>' +
-      '</div>';
     }
 
     window.addEventListener('resize', renderExternal);
@@ -1137,6 +975,7 @@
       };
     }
 
+    renderExternal();
     setInterval(renderExternal, 100);
   <\/script>
 </body>
