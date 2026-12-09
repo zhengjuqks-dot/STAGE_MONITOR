@@ -95,15 +95,6 @@
         <span>TXT 불러오기</span>
         <input type="file" accept=".txt,text/plain" onchange="importTxtFile(event)" class="hidden" />
       </label>
-
-      <button type="button" onclick="exportProjectJSON()" class="console-btn h-7 px-3 rounded bg-[#15151b] hover:bg-[#1e1e26] border border-[#2b2b36] text-zinc-200 font-bold text-xs">
-        JSON 저장
-      </button>
-
-      <label class="console-btn h-7 px-3 rounded bg-[#15151b] hover:bg-[#1e1e26] border border-[#2b2b36] text-zinc-200 font-bold text-xs flex items-center gap-1 cursor-pointer">
-        <span>JSON 불러오기</span>
-        <input type="file" accept=".json,application/json" onchange="importProjectJSON(event)" class="hidden" />
-      </label>
     </div>
   </header>
 
@@ -865,7 +856,6 @@
       const targetScr = (screenIdx !== null && cachedScreensList[screenIdx]) ? cachedScreensList[screenIdx] : null;
       const outBadge = document.getElementById('active-output-monitor-badge');
 
-      // 기존에 열려 있던 팝업이 있다면 반드시 닫고 새로 열어 캐시/잔상 방지
       if (stageWindowRef && !stageWindowRef.closed) {
         try { stageWindowRef.close(); } catch (e) {}
         stageWindowRef = null;
@@ -981,7 +971,7 @@
     }
 
     // =========================================================================
-    // TXT & JSON IMPORT/EXPORT
+    // TXT IMPORT
     // =========================================================================
     function importTxtFile(event) {
       const file = event.target.files[0];
@@ -1038,40 +1028,6 @@
         renderSetlistPanel();
         syncInputsFromCurrentSong();
         renderAllOperatorViews();
-      };
-      reader.readAsText(file, 'UTF-8');
-      event.target.value = '';
-    }
-
-    function exportProjectJSON() {
-      const blob = new Blob([JSON.stringify(window.state, null, 2)], { type: 'application/json' });
-      const a = document.createElement('a');
-      a.href = URL.createObjectURL(blob);
-      a.download = `STAGE_SETLIST_${new Date().toISOString().slice(0, 10)}.json`;
-      a.click();
-    }
-
-    function importProjectJSON(event) {
-      const file = event.target.files[0];
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = (e) => {
-        try {
-          const parsed = JSON.parse(e.target.result);
-          if (parsed && Array.isArray(parsed.setlist) && parsed.setlist.length > 0) {
-            window.state = { ...createFreshInitialState(), ...parsed };
-            window.state.currentSongIndex = 0;
-            window.state.currentLineIndex = 0;
-            renderSetlistPanel();
-            renderPartColorsPanel();
-            syncInputsFromCurrentSong();
-            renderAllOperatorViews();
-          } else {
-            alert('올바른 세트리스트 JSON 파일이 아닙니다.');
-          }
-        } catch (err) {
-          alert('JSON 파일 파싱 오류: ' + err.message);
-        }
       };
       reader.readAsText(file, 'UTF-8');
       event.target.value = '';
