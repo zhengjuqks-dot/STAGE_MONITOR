@@ -72,7 +72,7 @@
         <span class="w-2 h-2 rounded-full bg-emerald-400 shadow-[0_0_8px_rgba(16,185,129,0.75)]"></span>
         <span class="mono font-extrabold tracking-wider text-xs text-zinc-100">STAGE PROMPTER PRO</span>
       </div>
-      <span class="px-2 py-0.5 rounded bg-[#15151b] border border-[#23232d] text-zinc-400 mono text-[11px] font-bold">CONSOLE v3.0</span>
+      <span class="px-2 py-0.5 rounded bg-[#15151b] border border-[#23232d] text-zinc-400 mono text-[11px] font-bold">CONSOLE v3.1</span>
       <span id="active-output-monitor-badge" class="hidden sm:inline-block mono text-[10.5px] font-bold px-2 py-0.5 rounded bg-[#15151b] text-zinc-500 border border-[#23232d]">OUT: 미연결</span>
     </div>
 
@@ -225,37 +225,57 @@
     <!-- =================================================================== -->
     <section class="shrink-0 grid grid-cols-1 lg:grid-cols-12 gap-2.5 items-stretch">
 
-      <!-- LEFT 10 COLS: 3 SLIDERS -> BOLD & COLOR -> PART COLOR PATCH -->
+      <!-- LEFT 10 COLS: 5 SLIDERS -> BOLD & COLOR -> PART COLOR PATCH -->
       <div class="lg:col-span-9 xl:col-span-10 console-module p-3 flex flex-col justify-between gap-2.5">
 
-        <!-- Row 1: 3 Sliders -->
-        <div class="grid grid-cols-1 md:grid-cols-3 gap-2.5">
-          <div class="bg-[#131319] border border-[#22222c] rounded px-3.5 py-2.5 flex flex-col gap-2">
-            <div class="flex justify-between items-center text-xs">
-              <span class="text-zinc-200 font-bold text-xs">가사 크기 (LYRIC)</span>
-              <span id="val-lyric-size" class="mono text-cyan-400 font-bold bg-black px-2 py-0.5 rounded border border-[#23232d] text-xs">120px</span>
+        <!-- Row 1: 5 Sliders (Lyric Size, Part Size, Letter Spacing, Line Height, Next/Multi Lines) -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-5 gap-2">
+          <!-- 1. Lyric Size -->
+          <div class="bg-[#131319] border border-[#22222c] rounded px-3 py-2 flex flex-col gap-1.5">
+            <div class="flex justify-between items-center gap-1 text-xs">
+              <span class="text-zinc-200 font-bold text-[11.5px] truncate">가사 크기 (LYRIC)</span>
+              <span id="val-lyric-size" class="mono text-cyan-400 font-bold bg-black px-1.5 py-0.5 rounded border border-[#23232d] text-[11px] shrink-0">120px</span>
             </div>
             <input type="range" id="slider-lyric-size" min="48" max="160" value="120" oninput="updateDisplaySettings()" />
           </div>
 
-          <div class="bg-[#131319] border border-[#22222c] rounded px-3.5 py-2.5 flex flex-col gap-2">
-            <div class="flex justify-between items-center text-xs">
-              <span class="text-zinc-200 font-bold text-xs">사람 이름 크기 (PART)</span>
-              <span id="val-part-size" class="mono text-cyan-400 font-bold bg-black px-2 py-0.5 rounded border border-[#23232d] text-xs">56px</span>
+          <!-- 2. Part Size -->
+          <div class="bg-[#131319] border border-[#22222c] rounded px-3 py-2 flex flex-col gap-1.5">
+            <div class="flex justify-between items-center gap-1 text-xs">
+              <span class="text-zinc-200 font-bold text-[11.5px] truncate">사람 이름 크기 (PART)</span>
+              <span id="val-part-size" class="mono text-cyan-400 font-bold bg-black px-1.5 py-0.5 rounded border border-[#23232d] text-[11px] shrink-0">56px</span>
             </div>
             <input type="range" id="slider-part-size" min="28" max="110" value="56" oninput="updateDisplaySettings()" />
           </div>
 
-          <!-- 3rd Slider: Next Line Preview ON/OFF Toggle + Multi-Line Slider -->
-          <div class="bg-[#131319] border border-[#22222c] rounded px-3.5 py-2.5 flex flex-col gap-2">
-            <div class="flex justify-between items-center gap-1.5 text-xs">
-              <div class="flex items-center gap-1.5 min-w-0">
-                <span id="label-lines-mode" class="text-zinc-200 font-bold text-xs truncate">다음 줄 미리보기</span>
-                <button type="button" onclick="toggleNextPreviewEnabled()" id="btn-next-preview-toggle" class="console-btn h-5 px-2 rounded text-[10px] font-extrabold border shrink-0">
+          <!-- 3. Letter Spacing -->
+          <div class="bg-[#131319] border border-[#22222c] rounded px-3 py-2 flex flex-col gap-1.5">
+            <div class="flex justify-between items-center gap-1 text-xs">
+              <span class="text-zinc-200 font-bold text-[11.5px] truncate">자간 (LETTER)</span>
+              <span id="val-letter-spacing" class="mono text-cyan-400 font-bold bg-black px-1.5 py-0.5 rounded border border-[#23232d] text-[11px] shrink-0">0.00em</span>
+            </div>
+            <input type="range" id="slider-letter-spacing" min="-5" max="30" value="0" oninput="updateDisplaySettings()" />
+          </div>
+
+          <!-- 4. Line Height -->
+          <div class="bg-[#131319] border border-[#22222c] rounded px-3 py-2 flex flex-col gap-1.5">
+            <div class="flex justify-between items-center gap-1 text-xs">
+              <span class="text-zinc-200 font-bold text-[11.5px] truncate">행간 (LINE)</span>
+              <span id="val-line-height" class="mono text-cyan-400 font-bold bg-black px-1.5 py-0.5 rounded border border-[#23232d] text-[11px] shrink-0">1.28</span>
+            </div>
+            <input type="range" id="slider-line-height" min="100" max="220" value="128" oninput="updateDisplaySettings()" />
+          </div>
+
+          <!-- 5. Next Line Preview ON/OFF Toggle + Multi-Line Slider -->
+          <div class="bg-[#131319] border border-[#22222c] rounded px-3 py-2 flex flex-col gap-1.5">
+            <div class="flex justify-between items-center gap-1 text-xs">
+              <div class="flex items-center gap-1 min-w-0">
+                <span id="label-lines-mode" class="text-zinc-200 font-bold text-[11.5px] truncate">다음 줄 미리보기</span>
+                <button type="button" onclick="toggleNextPreviewEnabled()" id="btn-next-preview-toggle" class="console-btn h-4 px-1.5 rounded text-[9.5px] font-extrabold border shrink-0">
                   ON
                 </button>
               </div>
-              <span id="val-next-lines" class="mono text-cyan-400 font-bold bg-black px-2 py-0.5 rounded border border-[#23232d] text-xs shrink-0">2줄</span>
+              <span id="val-next-lines" class="mono text-cyan-400 font-bold bg-black px-1.5 py-0.5 rounded border border-[#23232d] text-[11px] shrink-0">2줄</span>
             </div>
             <input type="range" id="slider-next-lines" min="0" max="6" value="2" oninput="updateDisplaySettings()" />
           </div>
@@ -403,6 +423,8 @@
         textAlign: 'left',
         lyricSizePx: 120,
         partSizePx: 56,
+        letterSpacingEm: 0.00,
+        lineHeightVal: 1.28,
         partBold: true,
         lyricColor: '#FFFFFF',
         nextPreviewEnabled: true,
@@ -798,11 +820,16 @@
       const nextPartPx = (activePartPx * 0.65).toFixed(2);
       const partWeight = st.partBold ? '900' : '400';
 
+      // Typography Letter-Spacing & Line-Height
+      const letterSpVal = Number(st.letterSpacingEm !== undefined ? st.letterSpacingEm : 0).toFixed(2);
+      const lineHVal = Number(st.lineHeightVal !== undefined ? st.lineHeightVal : 1.28).toFixed(2);
+      const lineScaleFactor = Math.max(0.5, Number(lineHVal) / 1.28);
+
       const rowGapActive = (safeW * 0.020).toFixed(2);
       const rowGapNext = (safeW * 0.018).toFixed(2);
-      const sectionGap = (safeW * 0.024).toFixed(2);
-      const upcomingStackGap = (safeW * 0.014).toFixed(2);
-      const upcomingPadTop = (safeW * 0.008).toFixed(2);
+      const sectionGap = (safeW * 0.024 * lineScaleFactor).toFixed(2);
+      const upcomingStackGap = (safeW * 0.014 * lineScaleFactor).toFixed(2);
+      const upcomingPadTop = (safeW * 0.008 * lineScaleFactor).toFixed(2);
       const bodyPadX = (safeW * 0.015).toFixed(2);
 
       // Alignment mapping
@@ -829,7 +856,7 @@
         if (item.type === 'SECTION') {
           return `
             <div style="width:100%; text-align:${textAlignVal}; padding:${(safeW * 0.008).toFixed(2)}px 0;">
-              <span style="font-family:'JetBrains Mono',monospace; font-weight:800; letter-spacing:0.1em; color:#fbbf24; font-size:${(activeLyricPx * 0.65).toFixed(2)}px;">
+              <span style="font-family:'JetBrains Mono',monospace; font-weight:800; letter-spacing:0.1em; line-height:${lineHVal}; color:#fbbf24; font-size:${(activeLyricPx * 0.65).toFixed(2)}px;">
                 — ${escapeHTML(item.text)} —
               </span>
             </div>
@@ -839,8 +866,8 @@
         const textStretchStyle = align === 'justify' ? 'flex:1; text-align:justify; text-align-last:justify;' : `text-align:${textAlignVal};`;
         return `
           <div style="display:flex; align-items:baseline; justify-content:${justifyVal}; gap:${rowGapActive}px; width:100%;">
-            ${item.part ? `<span style="flex-shrink:0; line-height:1.25; color:${pColor}; font-size:${activePartPx}px; font-weight:${partWeight};">${escapeHTML(item.part)}</span>` : ''}
-            <span style="font-weight:900; line-height:1.28; word-break:keep-all; color:${st.lyricColor}; font-size:${activeLyricPx}px; ${textStretchStyle}">${escapeHTML(item.text)}</span>
+            ${item.part ? `<span style="flex-shrink:0; line-height:${lineHVal}; letter-spacing:${letterSpVal}em; color:${pColor}; font-size:${activePartPx}px; font-weight:${partWeight};">${escapeHTML(item.part)}</span>` : ''}
+            <span style="font-weight:900; line-height:${lineHVal}; letter-spacing:${letterSpVal}em; word-break:keep-all; color:${st.lyricColor}; font-size:${activeLyricPx}px; ${textStretchStyle}">${escapeHTML(item.text)}</span>
           </div>
         `;
       };
@@ -849,7 +876,7 @@
         if (item.type === 'SECTION') {
           return `
             <div style="width:100%; text-align:${textAlignVal}; opacity:0.5;">
-              <span style="font-family:'JetBrains Mono',monospace; font-weight:700; color:#fbbf24; font-size:${(nextLyricPx * 0.7).toFixed(2)}px;">— ${escapeHTML(item.text)} —</span>
+              <span style="font-family:'JetBrains Mono',monospace; font-weight:700; line-height:${lineHVal}; color:#fbbf24; font-size:${(nextLyricPx * 0.7).toFixed(2)}px;">— ${escapeHTML(item.text)} —</span>
             </div>
           `;
         }
@@ -857,8 +884,8 @@
         const textStretchStyle = align === 'justify' ? 'flex:1; text-align:justify; text-align-last:justify;' : `text-align:${textAlignVal};`;
         return `
           <div style="display:flex; align-items:baseline; justify-content:${justifyVal}; gap:${rowGapNext}px; width:100%; opacity:0.45;">
-            ${item.part ? `<span style="flex-shrink:0; line-height:1.25; color:${pColor}; font-size:${nextPartPx}px; font-weight:${partWeight};">${escapeHTML(item.part)}</span>` : ''}
-            <span style="font-weight:700; line-height:1.32; color:#e4e4e7; word-break:keep-all; font-size:${nextLyricPx}px; ${textStretchStyle}">${escapeHTML(item.text)}</span>
+            ${item.part ? `<span style="flex-shrink:0; line-height:${lineHVal}; letter-spacing:${letterSpVal}em; color:${pColor}; font-size:${nextPartPx}px; font-weight:${partWeight};">${escapeHTML(item.part)}</span>` : ''}
+            <span style="font-weight:700; line-height:${lineHVal}; letter-spacing:${letterSpVal}em; color:#e4e4e7; word-break:keep-all; font-size:${nextLyricPx}px; ${textStretchStyle}">${escapeHTML(item.text)}</span>
           </div>
         `;
       };
@@ -879,7 +906,7 @@
       } else {
         const blockCount = Math.max(1, Number(st.multiLinesCount) || 4);
         const activeItems = lines.slice(safeLineIdx, safeLineIdx + blockCount);
-        const multiRowGap = (safeW * 0.012).toFixed(2);
+        const multiRowGap = (safeW * 0.012 * lineScaleFactor).toFixed(2);
         centerStageHTML = `
           <div style="display:flex; flex-direction:column; gap:${multiRowGap}px; width:100%;">
             ${activeItems.map(renderActiveRow).join('')}
@@ -1152,7 +1179,7 @@
         if (isPreviewOn) {
           labelLinesMode.textContent = '다음 줄 미리보기';
           btnNextToggle.textContent = 'ON';
-          btnNextToggle.className = 'console-btn h-5 px-2 rounded text-[10px] font-extrabold border border-emerald-400 bg-emerald-500 text-black shrink-0';
+          btnNextToggle.className = 'console-btn h-4 px-1.5 rounded text-[9.5px] font-extrabold border border-emerald-400 bg-emerald-500 text-black shrink-0';
           sliderNext.min = 0;
           sliderNext.max = 4;
           sliderNext.value = window.state.nextLinesCount;
@@ -1162,7 +1189,7 @@
         } else {
           labelLinesMode.textContent = '동시 표시 줄 수';
           btnNextToggle.textContent = 'OFF';
-          btnNextToggle.className = 'console-btn h-5 px-2 rounded text-[10px] font-bold border border-[#2e2e3c] bg-[#1a1a22] text-zinc-400 shrink-0';
+          btnNextToggle.className = 'console-btn h-4 px-1.5 rounded text-[9.5px] font-bold border border-[#2e2e3c] bg-[#1a1a22] text-zinc-400 shrink-0';
           sliderNext.min = 1;
           sliderNext.max = 8;
           sliderNext.value = window.state.multiLinesCount;
@@ -1396,6 +1423,14 @@
       document.getElementById('slider-part-size').value = window.state.partSizePx;
       document.getElementById('val-part-size').textContent = `${window.state.partSizePx}px`;
 
+      const rawLetter = Math.round((window.state.letterSpacingEm || 0) * 100);
+      document.getElementById('slider-letter-spacing').value = rawLetter;
+      document.getElementById('val-letter-spacing').textContent = `${(rawLetter / 100).toFixed(2)}em`;
+
+      const rawLine = Math.round((window.state.lineHeightVal || 1.28) * 100);
+      document.getElementById('slider-line-height').value = rawLine;
+      document.getElementById('val-line-height').textContent = `${(rawLine / 100).toFixed(2)}`;
+
       const mins = Math.floor(window.state.countdownPresetSec / 60);
       const secs = window.state.countdownPresetSec % 60;
       document.getElementById('input-cd-min').value = mins;
@@ -1472,6 +1507,12 @@
       window.state.lyricSizePx = parseInt(document.getElementById('slider-lyric-size').value, 10) || 120;
       window.state.partSizePx = parseInt(document.getElementById('slider-part-size').value, 10) || 56;
 
+      const rawLetter = parseInt(document.getElementById('slider-letter-spacing').value, 10);
+      window.state.letterSpacingEm = isNaN(rawLetter) ? 0 : (rawLetter / 100);
+
+      const rawLine = parseInt(document.getElementById('slider-line-height').value, 10);
+      window.state.lineHeightVal = isNaN(rawLine) ? 1.28 : (rawLine / 100);
+
       const sliderVal = parseInt(document.getElementById('slider-next-lines').value, 10);
       if (window.state.nextPreviewEnabled !== false) {
         window.state.nextLinesCount = isNaN(sliderVal) ? 2 : sliderVal;
@@ -1481,6 +1522,8 @@
 
       document.getElementById('val-lyric-size').textContent = `${window.state.lyricSizePx}px`;
       document.getElementById('val-part-size').textContent = `${window.state.partSizePx}px`;
+      document.getElementById('val-letter-spacing').textContent = `${window.state.letterSpacingEm.toFixed(2)}em`;
+      document.getElementById('val-line-height').textContent = `${window.state.lineHeightVal.toFixed(2)}`;
       renderAllOperatorViews();
     }
 
