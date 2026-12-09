@@ -72,7 +72,7 @@
         <span class="w-2 h-2 rounded-full bg-emerald-400 shadow-[0_0_8px_rgba(16,185,129,0.75)]"></span>
         <span class="mono font-extrabold tracking-wider text-xs text-zinc-100">STAGE PROMPTER PRO</span>
       </div>
-      <span class="px-2 py-0.5 rounded bg-[#15151b] border border-[#23232d] text-zinc-400 mono text-[11px] font-bold">CONSOLE v2.9</span>
+      <span class="px-2 py-0.5 rounded bg-[#15151b] border border-[#23232d] text-zinc-400 mono text-[11px] font-bold">CONSOLE v3.0</span>
       <span id="active-output-monitor-badge" class="hidden sm:inline-block mono text-[10.5px] font-bold px-2 py-0.5 rounded bg-[#15151b] text-zinc-500 border border-[#23232d]">OUT: 미연결</span>
     </div>
 
@@ -191,10 +191,10 @@
           <button type="button" onclick="prevSong()" class="console-btn h-7 rounded bg-[#14141b] hover:bg-[#1f1f29] border border-[#2b2b37] font-bold text-[10.5px] text-zinc-200 flex items-center justify-center gap-1">
             <span class="text-zinc-400">◀</span> [6] 이전 곡
           </button>
-          <button type="button" onclick="prevLine()" class="console-btn h-7 rounded bg-[#14141b] hover:bg-[#1f1f29] border border-[#2b2b37] font-bold text-[10.5px] text-zinc-200 flex items-center justify-center gap-1">
+          <button type="button" onclick="prevLine()" id="btn-prev-line" class="console-btn h-7 rounded bg-[#14141b] hover:bg-[#1f1f29] border border-[#2b2b37] font-bold text-[10.5px] text-zinc-200 flex items-center justify-center gap-1">
             <span class="text-zinc-400">▲</span> [8] 이전 줄
           </button>
-          <button type="button" onclick="nextLine()" class="console-btn h-7 rounded bg-cyan-500 hover:bg-cyan-400 text-black font-extrabold text-[10.5px] flex items-center justify-center gap-1">
+          <button type="button" onclick="nextLine()" id="btn-next-line" class="console-btn h-7 rounded bg-cyan-500 hover:bg-cyan-400 text-black font-extrabold text-[10.5px] flex items-center justify-center gap-1">
             <span>▼</span> [9] 다음 줄
           </button>
           <button type="button" onclick="nextSong()" class="console-btn h-7 rounded bg-[#14141b] hover:bg-[#1f1f29] border border-[#2b2b37] font-bold text-[10.5px] text-zinc-200 flex items-center justify-center gap-1">
@@ -246,12 +246,18 @@
             <input type="range" id="slider-part-size" min="28" max="110" value="56" oninput="updateDisplaySettings()" />
           </div>
 
+          <!-- 3rd Slider: Next Line Preview ON/OFF Toggle + Multi-Line Slider -->
           <div class="bg-[#131319] border border-[#22222c] rounded px-3.5 py-2.5 flex flex-col gap-2">
-            <div class="flex justify-between items-center text-xs">
-              <span class="text-zinc-200 font-bold text-xs">다음 줄 미리보기</span>
-              <span id="val-next-lines" class="mono text-cyan-400 font-bold bg-black px-2 py-0.5 rounded border border-[#23232d] text-xs">2줄</span>
+            <div class="flex justify-between items-center gap-1.5 text-xs">
+              <div class="flex items-center gap-1.5 min-w-0">
+                <span id="label-lines-mode" class="text-zinc-200 font-bold text-xs truncate">다음 줄 미리보기</span>
+                <button type="button" onclick="toggleNextPreviewEnabled()" id="btn-next-preview-toggle" class="console-btn h-5 px-2 rounded text-[10px] font-extrabold border shrink-0">
+                  ON
+                </button>
+              </div>
+              <span id="val-next-lines" class="mono text-cyan-400 font-bold bg-black px-2 py-0.5 rounded border border-[#23232d] text-xs shrink-0">2줄</span>
             </div>
-            <input type="range" id="slider-next-lines" min="0" max="4" value="2" oninput="updateDisplaySettings()" />
+            <input type="range" id="slider-next-lines" min="0" max="6" value="2" oninput="updateDisplaySettings()" />
           </div>
         </div>
 
@@ -399,7 +405,9 @@
         partSizePx: 56,
         partBold: true,
         lyricColor: '#FFFFFF',
+        nextPreviewEnabled: true,
         nextLinesCount: 2,
+        multiLinesCount: 4,
         partColors: {
           '지훈': '#39FF14',
           '민수': '#00E5FF',
@@ -812,9 +820,6 @@
         textAlignVal = 'justify';
       }
 
-      const currentItem = lines[safeLineIdx];
-      const upcomingItems = lines.slice(safeLineIdx + 1, safeLineIdx + 1 + st.nextLinesCount);
-
       const metaBadges = [
         song.key ? `<span style="color:#22d3ee;">[${escapeHTML(song.key)}]</span>` : '',
         song.bpm ? `<span style="color:#fbbf24;">${escapeHTML(song.bpm)} BPM</span>` : ''
@@ -823,7 +828,7 @@
       const renderActiveRow = (item) => {
         if (item.type === 'SECTION') {
           return `
-            <div style="width:100%; text-align:${textAlignVal}; padding:${(safeW * 0.01).toFixed(2)}px 0;">
+            <div style="width:100%; text-align:${textAlignVal}; padding:${(safeW * 0.008).toFixed(2)}px 0;">
               <span style="font-family:'JetBrains Mono',monospace; font-weight:800; letter-spacing:0.1em; color:#fbbf24; font-size:${(activeLyricPx * 0.65).toFixed(2)}px;">
                 — ${escapeHTML(item.text)} —
               </span>
@@ -835,7 +840,7 @@
         return `
           <div style="display:flex; align-items:baseline; justify-content:${justifyVal}; gap:${rowGapActive}px; width:100%;">
             ${item.part ? `<span style="flex-shrink:0; line-height:1.25; color:${pColor}; font-size:${activePartPx}px; font-weight:${partWeight};">${escapeHTML(item.part)}</span>` : ''}
-            <span style="font-weight:900; line-height:1.32; word-break:keep-all; color:${st.lyricColor}; font-size:${activeLyricPx}px; ${textStretchStyle}">${escapeHTML(item.text)}</span>
+            <span style="font-weight:900; line-height:1.28; word-break:keep-all; color:${st.lyricColor}; font-size:${activeLyricPx}px; ${textStretchStyle}">${escapeHTML(item.text)}</span>
           </div>
         `;
       };
@@ -858,7 +863,32 @@
         `;
       };
 
-      const progressPct = lines.length > 1 ? Math.round(((safeLineIdx + 1) / lines.length) * 100) : 100;
+      // Mode Branch: Next-Line Preview ON vs OFF (Multi-line block mode)
+      const isPreviewOn = st.nextPreviewEnabled !== false;
+      let centerStageHTML = '';
+      let progressPct = 100;
+
+      if (isPreviewOn) {
+        const currentItem = lines[safeLineIdx];
+        const upcomingItems = lines.slice(safeLineIdx + 1, safeLineIdx + 1 + (st.nextLinesCount || 0));
+        centerStageHTML = `
+          ${renderActiveRow(currentItem)}
+          ${upcomingItems.length > 0 ? `<div style="display:flex; flex-direction:column; gap:${upcomingStackGap}px; padding-top:${upcomingPadTop}px;">${upcomingItems.map(renderUpcomingRow).join('')}</div>` : ''}
+        `;
+        progressPct = lines.length > 1 ? Math.round(((safeLineIdx + 1) / lines.length) * 100) : 100;
+      } else {
+        const blockCount = Math.max(1, Number(st.multiLinesCount) || 4);
+        const activeItems = lines.slice(safeLineIdx, safeLineIdx + blockCount);
+        const multiRowGap = (safeW * 0.012).toFixed(2);
+        centerStageHTML = `
+          <div style="display:flex; flex-direction:column; gap:${multiRowGap}px; width:100%;">
+            ${activeItems.map(renderActiveRow).join('')}
+          </div>
+        `;
+        const endShownIdx = Math.min(lines.length, safeLineIdx + blockCount);
+        progressPct = lines.length > 0 ? Math.round((endShownIdx / lines.length) * 100) : 100;
+      }
+
       const barHeight = Math.max(3, Math.round(safeW * 0.0035));
 
       return `
@@ -877,8 +907,7 @@
           </div>
 
           <div style="flex:1; display:flex; flex-direction:column; justify-content:center; gap:${sectionGap}px; padding:0 ${bodyPadX}px; overflow:hidden;">
-            ${renderActiveRow(currentItem)}
-            ${upcomingItems.length > 0 ? `<div style="display:flex; flex-direction:column; gap:${upcomingStackGap}px; padding-top:${upcomingPadTop}px;">${upcomingItems.map(renderUpcomingRow).join('')}</div>` : ''}
+            ${centerStageHTML}
           </div>
 
           <div style="width:100%; height:${barHeight}px; background:#18181b; border-radius:999px; overflow:hidden;">
@@ -1110,6 +1139,39 @@
 
       renderPreviewBox();
 
+      // Update Next Preview Toggle & Slider UI
+      const isPreviewOn = window.state.nextPreviewEnabled !== false;
+      const labelLinesMode = document.getElementById('label-lines-mode');
+      const btnNextToggle = document.getElementById('btn-next-preview-toggle');
+      const sliderNext = document.getElementById('slider-next-lines');
+      const valNext = document.getElementById('val-next-lines');
+      const btnPrevLine = document.getElementById('btn-prev-line');
+      const btnNextLine = document.getElementById('btn-next-line');
+
+      if (labelLinesMode && btnNextToggle && sliderNext && valNext) {
+        if (isPreviewOn) {
+          labelLinesMode.textContent = '다음 줄 미리보기';
+          btnNextToggle.textContent = 'ON';
+          btnNextToggle.className = 'console-btn h-5 px-2 rounded text-[10px] font-extrabold border border-emerald-400 bg-emerald-500 text-black shrink-0';
+          sliderNext.min = 0;
+          sliderNext.max = 4;
+          sliderNext.value = window.state.nextLinesCount;
+          valNext.textContent = `${window.state.nextLinesCount}줄`;
+          if (btnPrevLine) btnPrevLine.innerHTML = `<span class="text-zinc-400">▲</span> [8] 이전 줄`;
+          if (btnNextLine) btnNextLine.innerHTML = `<span>▼</span> [9] 다음 줄`;
+        } else {
+          labelLinesMode.textContent = '동시 표시 줄 수';
+          btnNextToggle.textContent = 'OFF';
+          btnNextToggle.className = 'console-btn h-5 px-2 rounded text-[10px] font-bold border border-[#2e2e3c] bg-[#1a1a22] text-zinc-400 shrink-0';
+          sliderNext.min = 1;
+          sliderNext.max = 8;
+          sliderNext.value = window.state.multiLinesCount;
+          valNext.textContent = `${window.state.multiLinesCount}줄`;
+          if (btnPrevLine) btnPrevLine.innerHTML = `<span class="text-zinc-400">▲</span> [8] 이전 ${window.state.multiLinesCount}줄`;
+          if (btnNextLine) btnNextLine.innerHTML = `<span>▼</span> [9] 다음 ${window.state.multiLinesCount}줄`;
+        }
+      }
+
       // Update Text Alignment Buttons
       ['left', 'center', 'right', 'justify'].forEach((al, idx) => {
         const btn = document.getElementById(`align-${al}`);
@@ -1219,8 +1281,12 @@
 
       const linesListEl = document.getElementById('interactive-lines-list');
       if (linesListEl) {
+        const blockLen = isPreviewOn ? 1 : Math.max(1, Number(window.state.multiLinesCount) || 4);
+        const activeStart = window.state.currentLineIndex;
+        const activeEnd = activeStart + blockLen - 1;
+
         linesListEl.innerHTML = parsed.map((item, idx) => {
-          const isCurrent = idx === window.state.currentLineIndex;
+          const isCurrent = idx >= activeStart && idx <= activeEnd;
           const rowBg = isCurrent
             ? 'bg-cyan-500/15 border border-cyan-500/70'
             : 'hover:bg-[#15151d] border border-transparent';
@@ -1329,13 +1395,16 @@
       document.getElementById('val-lyric-size').textContent = `${window.state.lyricSizePx}px`;
       document.getElementById('slider-part-size').value = window.state.partSizePx;
       document.getElementById('val-part-size').textContent = `${window.state.partSizePx}px`;
-      document.getElementById('slider-next-lines').value = window.state.nextLinesCount;
-      document.getElementById('val-next-lines').textContent = `${window.state.nextLinesCount}줄`;
 
       const mins = Math.floor(window.state.countdownPresetSec / 60);
       const secs = window.state.countdownPresetSec % 60;
       document.getElementById('input-cd-min').value = mins;
       document.getElementById('input-cd-sec').value = secs;
+    }
+
+    function toggleNextPreviewEnabled() {
+      window.state.nextPreviewEnabled = !window.state.nextPreviewEnabled;
+      renderAllOperatorViews();
     }
 
     function setTextAlign(alignMode) { window.state.textAlign = alignMode; renderAllOperatorViews(); }
@@ -1402,11 +1471,16 @@
     function updateDisplaySettings() {
       window.state.lyricSizePx = parseInt(document.getElementById('slider-lyric-size').value, 10) || 120;
       window.state.partSizePx = parseInt(document.getElementById('slider-part-size').value, 10) || 56;
-      window.state.nextLinesCount = parseInt(document.getElementById('slider-next-lines').value, 10) || 0;
+
+      const sliderVal = parseInt(document.getElementById('slider-next-lines').value, 10);
+      if (window.state.nextPreviewEnabled !== false) {
+        window.state.nextLinesCount = isNaN(sliderVal) ? 2 : sliderVal;
+      } else {
+        window.state.multiLinesCount = Math.max(1, isNaN(sliderVal) ? 4 : sliderVal);
+      }
 
       document.getElementById('val-lyric-size').textContent = `${window.state.lyricSizePx}px`;
       document.getElementById('val-part-size').textContent = `${window.state.partSizePx}px`;
-      document.getElementById('val-next-lines').textContent = `${window.state.nextLinesCount}줄`;
       renderAllOperatorViews();
     }
 
@@ -1464,8 +1538,12 @@
     function nextLine() {
       const song = window.state.setlist[window.state.currentSongIndex];
       const lines = parseLyrics(song ? song.rawLyrics : '');
-      if (window.state.currentLineIndex < lines.length - 1) {
-        window.state.currentLineIndex++;
+      const step = (window.state.nextPreviewEnabled !== false)
+        ? 1
+        : Math.max(1, Number(window.state.multiLinesCount) || 4);
+
+      if (window.state.currentLineIndex + step < lines.length) {
+        window.state.currentLineIndex += step;
       } else if (window.state.currentSongIndex < window.state.setlist.length - 1) {
         window.state.currentSongIndex++;
         window.state.currentLineIndex = 0;
@@ -1476,13 +1554,18 @@
     }
 
     function prevLine() {
+      const step = (window.state.nextPreviewEnabled !== false)
+        ? 1
+        : Math.max(1, Number(window.state.multiLinesCount) || 4);
+
       if (window.state.currentLineIndex > 0) {
-        window.state.currentLineIndex--;
+        window.state.currentLineIndex = Math.max(0, window.state.currentLineIndex - step);
       } else if (window.state.currentSongIndex > 0) {
         window.state.currentSongIndex--;
         const prevSongObj = window.state.setlist[window.state.currentSongIndex];
         const prevLines = parseLyrics(prevSongObj ? prevSongObj.rawLyrics : '');
-        window.state.currentLineIndex = Math.max(0, prevLines.length - 1);
+        const lastPageStart = Math.floor(Math.max(0, prevLines.length - 1) / step) * step;
+        window.state.currentLineIndex = lastPageStart;
         renderSetlistPanel();
         syncInputsFromCurrentSong();
       }
