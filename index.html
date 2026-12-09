@@ -25,7 +25,6 @@
       background-color: var(--bg-canvas);
       color: var(--text-primary);
       font-family: 'Inter', 'Noto Sans KR', sans-serif;
-      overflow-x: hidden;
     }
 
     .mono { font-family: 'JetBrains Mono', monospace; font-variant-numeric: tabular-nums; }
@@ -42,12 +41,12 @@
 
     input[type="range"] {
       -webkit-appearance: none; appearance: none;
-      background: #22222b; height: 6px; border-radius: 2px;
+      background: #22222b; height: 5px; border-radius: 2px;
       outline: none; border: 1px solid #2e2e3a;
     }
     input[type="range"]::-webkit-slider-thumb {
       -webkit-appearance: none; appearance: none;
-      width: 14px; height: 22px; border-radius: 2px;
+      width: 13px; height: 19px; border-radius: 2px;
       background: #f4f4f5; cursor: pointer; border: 1px solid #09090b;
     }
 
@@ -59,30 +58,30 @@
 
     .module-label {
       font-family: 'JetBrains Mono', monospace;
-      font-size: 11px; font-weight: 700; letter-spacing: 0.08em;
+      font-size: 10.5px; font-weight: 700; letter-spacing: 0.08em;
       text-transform: uppercase; color: var(--text-secondary);
     }
   </style>
 </head>
-<body class="min-h-screen flex flex-col">
+<body class="min-h-screen lg:h-screen lg:overflow-hidden flex flex-col">
 
   <!-- TOP CONSOLE HEADER BAR -->
-  <header class="bg-[#0c0c10] border-b border-[#23232d] px-4 py-2.5 flex flex-wrap items-center justify-between gap-3">
-    <div class="flex items-center gap-3">
-      <div class="flex items-center gap-2.5 bg-[#15151b] border border-[#282834] px-3 py-1.5 rounded">
-        <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 shadow-[0_0_8px_rgba(16,185,129,0.75)]"></span>
+  <header class="shrink-0 bg-[#0c0c10] border-b border-[#23232d] px-4 py-1.5 flex flex-wrap items-center justify-between gap-2">
+    <div class="flex items-center gap-2.5">
+      <div class="flex items-center gap-2 bg-[#15151b] border border-[#282834] px-2.5 py-1 rounded">
+        <span class="w-2 h-2 rounded-full bg-emerald-400 shadow-[0_0_8px_rgba(16,185,129,0.75)]"></span>
         <span class="mono font-extrabold tracking-wider text-xs text-zinc-100">STAGE PROMPTER PRO</span>
       </div>
       <div class="hidden sm:flex items-center gap-2 text-xs mono text-zinc-400">
-        <span class="px-2 py-0.5 rounded bg-[#15151b] border border-[#23232d] text-zinc-400">CONSOLE v2.9</span>
+        <span class="px-2 py-0.5 rounded bg-[#15151b] border border-[#23232d] text-zinc-400 text-[11px]">CONSOLE v2.9</span>
         <span class="text-zinc-600">|</span>
-        <span>SYS <b id="header-sys-clock" class="text-zinc-200 font-bold">00:00:00</b></span>
-        <span id="active-output-monitor-badge" class="ml-1 mono text-[11px] font-bold px-2 py-0.5 rounded bg-[#15151b] text-zinc-500 border border-[#23232d]">OUT: 미연결</span>
+        <span class="text-[11px]">SYS <b id="header-sys-clock" class="text-zinc-200 font-bold">00:00:00</b></span>
+        <span id="active-output-monitor-badge" class="ml-1 mono text-[10.5px] font-bold px-2 py-0.5 rounded bg-[#15151b] text-zinc-500 border border-[#23232d]">OUT: 미연결</span>
       </div>
     </div>
 
-    <div class="flex flex-wrap items-center gap-2">
-      <button type="button" onclick="identifyAllMonitors()" class="console-btn h-8 px-3 rounded bg-[#15151b] hover:bg-[#1f1f29] border border-cyan-500/50 text-cyan-300 font-extrabold text-xs tracking-wide flex items-center gap-1.5">
+    <div class="flex flex-wrap items-center gap-1.5">
+      <button type="button" onclick="identifyAllMonitors()" class="console-btn h-7 px-2.5 rounded bg-[#15151b] hover:bg-[#1f1f29] border border-cyan-500/50 text-cyan-300 font-extrabold text-[11px] tracking-wide flex items-center gap-1.5">
         <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3">
           <rect x="2" y="3" width="20" height="14" rx="2" />
           <path d="M12 7v6M10 9l2-2" />
@@ -90,7 +89,7 @@
         <span>모니터 번호 식별</span>
       </button>
 
-      <button type="button" onclick="openDisplayPickerModal()" class="console-btn h-8 px-3.5 rounded bg-cyan-500 hover:bg-cyan-400 text-black font-extrabold text-xs tracking-wide flex items-center gap-1.5 shadow-[0_0_16px_rgba(6,182,212,0.25)]">
+      <button type="button" onclick="openDisplayPickerModal()" class="console-btn h-7 px-3 rounded bg-cyan-500 hover:bg-cyan-400 text-black font-extrabold text-[11px] tracking-wide flex items-center gap-1.5 shadow-[0_0_16px_rgba(6,182,212,0.25)]">
         <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4">
           <rect x="2" y="3" width="20" height="14" rx="2" />
           <path d="M8 21h8M12 17v4" />
@@ -98,85 +97,85 @@
         <span>외부 무대 모니터 창 열기 (STAGE OUTPUT)</span>
       </button>
 
-      <div class="h-5 w-[1px] bg-[#23232d] mx-0.5 hidden sm:block"></div>
+      <div class="h-4 w-[1px] bg-[#23232d] mx-0.5 hidden sm:block"></div>
 
-      <button type="button" onclick="toggleMirror()" id="btn-mirror" class="console-btn h-8 px-3 rounded bg-[#15151b] hover:bg-[#1e1e26] border border-[#2b2b36] text-zinc-200 font-bold text-xs">
+      <button type="button" onclick="toggleMirror()" id="btn-mirror" class="console-btn h-7 px-2.5 rounded bg-[#15151b] hover:bg-[#1e1e26] border border-[#2b2b36] text-zinc-200 font-bold text-[11px]">
         좌우반전: OFF
       </button>
 
-      <label class="console-btn h-8 px-3 rounded bg-[#15151b] hover:bg-[#1e1e26] border border-emerald-500/50 text-emerald-300 font-bold text-xs flex items-center gap-1 cursor-pointer">
+      <label class="console-btn h-7 px-2.5 rounded bg-[#15151b] hover:bg-[#1e1e26] border border-emerald-500/50 text-emerald-300 font-bold text-[11px] flex items-center gap-1 cursor-pointer">
         <span>TXT 파일 불러오기</span>
         <input type="file" accept=".txt,text/plain" onchange="importTxtFile(event)" class="hidden" />
       </label>
 
-      <button type="button" onclick="resetToNewProject()" class="console-btn h-8 px-3 rounded bg-[#15151b] hover:bg-[#1e1e26] border border-[#2b2b36] text-zinc-200 font-bold text-xs">
+      <button type="button" onclick="resetToNewProject()" class="console-btn h-7 px-2.5 rounded bg-[#15151b] hover:bg-[#1e1e26] border border-[#2b2b36] text-zinc-200 font-bold text-[11px]">
         새 프로젝트
       </button>
     </div>
   </header>
 
   <!-- MAIN WORKSPACE CONTAINER -->
-  <main class="flex-1 flex flex-col gap-3 p-3.5 max-w-[1920px] w-full mx-auto">
+  <main class="flex-1 min-h-0 flex flex-col gap-2 p-2.5 max-w-[1920px] w-full mx-auto">
 
     <!-- =================================================================== -->
-    <!-- TOP SECTION: 3-COLUMN LAYOUT (RAW LYRICS | STAGE PREVIEW | CUE BANK) -->
+    <!-- TOP SECTION: COMPACT 3-COLUMN LAYOUT (FITS 1080P WITH BROWSER BAR)  -->
     <!-- =================================================================== -->
-    <section class="grid grid-cols-1 lg:grid-cols-12 gap-3 items-stretch">
+    <section class="grid grid-cols-1 lg:grid-cols-12 gap-2.5 items-stretch lg:h-[43vh] lg:min-h-[340px] lg:max-h-[415px]">
 
       <!-- 1. LEFT COLUMN (3 COLS): RAW LYRICS EDITOR -->
-      <div class="lg:col-span-3 console-module p-3 flex flex-col">
-        <textarea id="edit-song-lyrics" oninput="updateCurrentSongLyrics()" placeholder="--- [VERSE 1] ---&#10;[서연] 첫 번째 가사&#10;[지훈] 두 번째 가사" class="w-full h-full min-h-[260px] bg-[#08080b] border border-[#22222c] rounded p-3 text-xs font-medium text-zinc-100 leading-relaxed focus:border-cyan-500 outline-none resize-none mono"></textarea>
+      <div class="lg:col-span-3 console-module p-2.5 flex flex-col min-h-0">
+        <textarea id="edit-song-lyrics" oninput="updateCurrentSongLyrics()" placeholder="--- [VERSE 1] ---&#10;[서연] 첫 번째 가사&#10;[지훈] 두 번째 가사" class="w-full h-full min-h-[200px] bg-[#08080b] border border-[#22222c] rounded p-2.5 text-xs font-medium text-zinc-100 leading-relaxed focus:border-cyan-500 outline-none resize-none mono"></textarea>
       </div>
 
       <!-- 2. CENTER COLUMN (6 COLS): 16:9 LIVE STAGE FEED PREVIEW -->
-      <div class="lg:col-span-6 console-module p-1.5 flex items-center justify-center bg-[#09090c]">
-        <div id="preview-aspect-box" class="w-full aspect-video rounded border border-[#23232e] overflow-hidden relative bg-black">
+      <div class="lg:col-span-6 console-module p-1.5 flex items-center justify-center bg-[#09090c] min-h-0 overflow-hidden">
+        <div id="preview-aspect-box" class="h-full max-w-full aspect-video rounded border border-[#23232e] overflow-hidden relative bg-black">
           <div id="operator-stage-preview" class="w-full h-full relative overflow-hidden bg-black"></div>
         </div>
       </div>
 
       <!-- 3. RIGHT COLUMN (3 COLS): SETLIST + CUE SHEET + TRANSPORT -->
-      <div class="lg:col-span-3 flex flex-col gap-2.5 justify-between">
+      <div class="lg:col-span-3 flex flex-col gap-2 justify-between min-h-0">
 
         <!-- SETLIST BANK -->
-        <div class="console-module p-3 flex flex-col gap-2">
+        <div class="console-module p-2.5 flex flex-col gap-1.5 shrink-0">
           <div class="flex items-center justify-between">
             <span class="module-label">SETLIST BANK (세트리스트)</span>
-            <button type="button" onclick="addNewSong()" class="console-btn h-6 px-2.5 rounded bg-emerald-500 hover:bg-emerald-400 text-black font-extrabold text-[11px]">
+            <button type="button" onclick="addNewSong()" class="console-btn h-5 px-2 rounded bg-emerald-500 hover:bg-emerald-400 text-black font-extrabold text-[10px]">
               + 곡 추가
             </button>
           </div>
-          <div id="setlist-container" class="flex flex-col gap-1.5 max-h-28 overflow-y-auto pr-1"></div>
+          <div id="setlist-container" class="flex flex-col gap-1 max-h-[68px] overflow-y-auto pr-1"></div>
         </div>
 
         <!-- CUE SHEET & LYRIC EDITOR -->
-        <div class="console-module p-3 flex-1 flex flex-col gap-2">
-          <div class="flex items-center justify-between">
+        <div class="console-module p-2.5 flex-1 min-h-0 flex flex-col gap-1.5">
+          <div class="flex items-center justify-between shrink-0">
             <span class="module-label">CUE SHEET &amp; LYRIC EDITOR</span>
             <span class="text-[10px] text-zinc-500">줄 클릭 시 즉시 송출</span>
           </div>
 
-          <div class="grid grid-cols-12 gap-1.5">
-            <input type="text" id="edit-song-title" oninput="updateCurrentSongMeta()" placeholder="곡 제목" class="col-span-7 h-7 bg-[#09090c] border border-[#2a2a36] rounded px-2 text-[11px] font-bold text-white focus:border-cyan-500 outline-none" />
-            <input type="text" id="edit-song-key" oninput="updateCurrentSongMeta()" placeholder="Key" class="col-span-3 h-7 bg-[#09090c] border border-[#2a2a36] rounded px-2 text-[11px] mono text-cyan-300 focus:border-cyan-500 outline-none" />
-            <input type="text" id="edit-song-bpm" oninput="updateCurrentSongMeta()" placeholder="BPM" class="col-span-2 h-7 bg-[#09090c] border border-[#2a2a36] rounded px-2 text-[11px] mono text-amber-300 focus:border-cyan-500 outline-none" />
+          <div class="grid grid-cols-12 gap-1.5 shrink-0">
+            <input type="text" id="edit-song-title" oninput="updateCurrentSongMeta()" placeholder="곡 제목" class="col-span-7 h-6 bg-[#09090c] border border-[#2a2a36] rounded px-2 text-[11px] font-bold text-white focus:border-cyan-500 outline-none" />
+            <input type="text" id="edit-song-key" oninput="updateCurrentSongMeta()" placeholder="Key" class="col-span-3 h-6 bg-[#09090c] border border-[#2a2a36] rounded px-2 text-[11px] mono text-cyan-300 focus:border-cyan-500 outline-none" />
+            <input type="text" id="edit-song-bpm" oninput="updateCurrentSongMeta()" placeholder="BPM" class="col-span-2 h-6 bg-[#09090c] border border-[#2a2a36] rounded px-2 text-[11px] mono text-amber-300 focus:border-cyan-500 outline-none" />
           </div>
 
-          <div id="interactive-lines-list" class="bg-[#08080a] border border-[#23232d] rounded p-1.5 flex-1 max-h-44 overflow-y-auto flex flex-col gap-1"></div>
+          <div id="interactive-lines-list" class="bg-[#08080a] border border-[#23232d] rounded p-1.5 flex-1 min-h-0 overflow-y-auto flex flex-col gap-0.5"></div>
         </div>
 
         <!-- TRANSPORT BUTTONS -->
-        <div class="grid grid-cols-4 gap-1.5">
-          <button type="button" onclick="prevSong()" class="console-btn h-8 rounded bg-[#14141b] hover:bg-[#1f1f29] border border-[#2b2b37] font-bold text-[11px] text-zinc-200 flex items-center justify-center gap-1">
+        <div class="grid grid-cols-4 gap-1.5 shrink-0">
+          <button type="button" onclick="prevSong()" class="console-btn h-7 rounded bg-[#14141b] hover:bg-[#1f1f29] border border-[#2b2b37] font-bold text-[10.5px] text-zinc-200 flex items-center justify-center gap-1">
             <span class="text-zinc-400">◀</span> [6] 이전 곡
           </button>
-          <button type="button" onclick="prevLine()" class="console-btn h-8 rounded bg-[#14141b] hover:bg-[#1f1f29] border border-[#2b2b37] font-bold text-[11px] text-zinc-200 flex items-center justify-center gap-1">
+          <button type="button" onclick="prevLine()" class="console-btn h-7 rounded bg-[#14141b] hover:bg-[#1f1f29] border border-[#2b2b37] font-bold text-[10.5px] text-zinc-200 flex items-center justify-center gap-1">
             <span class="text-zinc-400">▲</span> [8] 이전 줄
           </button>
-          <button type="button" onclick="nextLine()" class="console-btn h-8 rounded bg-cyan-500 hover:bg-cyan-400 text-black font-extrabold text-[11px] flex items-center justify-center gap-1">
+          <button type="button" onclick="nextLine()" class="console-btn h-7 rounded bg-cyan-500 hover:bg-cyan-400 text-black font-extrabold text-[10.5px] flex items-center justify-center gap-1">
             <span>▼</span> [9] 다음 줄
           </button>
-          <button type="button" onclick="nextSong()" class="console-btn h-8 rounded bg-[#14141b] hover:bg-[#1f1f29] border border-[#2b2b37] font-bold text-[11px] text-zinc-200 flex items-center justify-center gap-1">
+          <button type="button" onclick="nextSong()" class="console-btn h-7 rounded bg-[#14141b] hover:bg-[#1f1f29] border border-[#2b2b37] font-bold text-[10.5px] text-zinc-200 flex items-center justify-center gap-1">
             [7] 다음 곡 <span class="text-zinc-400">▶</span>
           </button>
         </div>
@@ -187,127 +186,127 @@
     <!-- =================================================================== -->
     <!-- MIDDLE SECTION: CENTERED MASTER CUE STRIP                           -->
     <!-- =================================================================== -->
-    <section class="bg-[#0a0a0d] border border-[#23232d] rounded-md px-4 py-2 flex flex-wrap items-center justify-center gap-2.5">
+    <section class="shrink-0 bg-[#0a0a0d] border border-[#23232d] rounded-md px-3 py-1.5 flex flex-wrap items-center justify-center gap-2">
       <span class="module-label mr-1 flex items-center gap-1.5">
         <span class="w-1.5 h-1.5 bg-cyan-500 inline-block"></span>
         MASTER CUE
       </span>
-      <button type="button" onclick="setCueMode('NORMAL')" id="cue-NORMAL" class="console-btn h-8 px-3.5 rounded font-bold text-xs border">[1] NORMAL (가사출력)</button>
-      <button type="button" onclick="setCueMode('STOP')" id="cue-STOP" class="console-btn h-8 px-3.5 rounded font-bold text-xs border">[2] STOP</button>
-      <button type="button" onclick="setCueMode('TALK')" id="cue-TALK" class="console-btn h-8 px-3.5 rounded font-bold text-xs border">[3] TALK / MC</button>
-      <button type="button" onclick="setCueMode('STANDBY')" id="cue-STANDBY" class="console-btn h-8 px-3.5 rounded font-bold text-xs border">[4] STANDBY / COUNT</button>
-      <button type="button" onclick="setCueMode('BLACKOUT')" id="cue-BLACKOUT" class="console-btn h-8 px-3.5 rounded font-bold text-xs border">[5] BLACKOUT</button>
+      <button type="button" onclick="setCueMode('NORMAL')" id="cue-NORMAL" class="console-btn h-7 px-3 rounded font-bold text-[11px] border">[1] NORMAL (가사출력)</button>
+      <button type="button" onclick="setCueMode('STOP')" id="cue-STOP" class="console-btn h-7 px-3 rounded font-bold text-[11px] border">[2] STOP</button>
+      <button type="button" onclick="setCueMode('TALK')" id="cue-TALK" class="console-btn h-7 px-3 rounded font-bold text-[11px] border">[3] TALK / MC</button>
+      <button type="button" onclick="setCueMode('STANDBY')" id="cue-STANDBY" class="console-btn h-7 px-3 rounded font-bold text-[11px] border">[4] STANDBY / COUNT</button>
+      <button type="button" onclick="setCueMode('BLACKOUT')" id="cue-BLACKOUT" class="console-btn h-7 px-3 rounded font-bold text-[11px] border">[5] BLACKOUT</button>
     </section>
 
     <!-- =================================================================== -->
     <!-- BOTTOM SECTION: TYPOGRAPHY & COLOR (LEFT) + TIMER & OUTPUT (RIGHT)  -->
     <!-- =================================================================== -->
-    <section class="grid grid-cols-1 lg:grid-cols-12 gap-3 items-stretch">
+    <section class="flex-1 min-h-0 grid grid-cols-1 lg:grid-cols-12 gap-2.5 items-stretch">
 
       <!-- LEFT 10 COLS: TYPOGRAPHY & COLOR PARAMETERS -->
-      <div class="lg:col-span-9 xl:col-span-10 console-module p-4 flex flex-col justify-between gap-3.5">
+      <div class="lg:col-span-9 xl:col-span-10 console-module p-3 flex flex-col justify-between gap-2 min-h-0">
         <span class="module-label">TYPOGRAPHY &amp; COLOR PARAMETERS</span>
 
         <!-- Row 1: 3 Sliders -->
-        <div class="grid grid-cols-1 md:grid-cols-3 gap-3.5">
-          <div class="bg-[#131319] border border-[#22222c] rounded p-3 flex flex-col gap-2.5">
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-2.5">
+          <div class="bg-[#131319] border border-[#22222c] rounded px-3 py-2 flex flex-col gap-2">
             <div class="flex justify-between items-center text-xs">
-              <span class="text-zinc-300 font-bold">가사 크기 (LYRIC)</span>
-              <span id="val-lyric-size" class="mono text-cyan-400 font-bold bg-black px-2 py-0.5 rounded border border-[#23232d]">100%</span>
+              <span class="text-zinc-300 font-bold text-[11.5px]">가사 크기 (LYRIC)</span>
+              <span id="val-lyric-size" class="mono text-cyan-400 font-bold bg-black px-2 py-0.5 rounded border border-[#23232d] text-[11px]">100%</span>
             </div>
             <input type="range" id="slider-lyric-size" min="45" max="170" value="100" oninput="updateDisplaySettings()" />
           </div>
 
-          <div class="bg-[#131319] border border-[#22222c] rounded p-3 flex flex-col gap-2.5">
+          <div class="bg-[#131319] border border-[#22222c] rounded px-3 py-2 flex flex-col gap-2">
             <div class="flex justify-between items-center text-xs">
-              <span class="text-zinc-300 font-bold">사람 이름 크기 (PART)</span>
-              <span id="val-part-size" class="mono text-cyan-400 font-bold bg-black px-2 py-0.5 rounded border border-[#23232d]">100%</span>
+              <span class="text-zinc-300 font-bold text-[11.5px]">사람 이름 크기 (PART)</span>
+              <span id="val-part-size" class="mono text-cyan-400 font-bold bg-black px-2 py-0.5 rounded border border-[#23232d] text-[11px]">100%</span>
             </div>
             <input type="range" id="slider-part-size" min="45" max="170" value="100" oninput="updateDisplaySettings()" />
           </div>
 
-          <div class="bg-[#131319] border border-[#22222c] rounded p-3 flex flex-col gap-2.5">
+          <div class="bg-[#131319] border border-[#22222c] rounded px-3 py-2 flex flex-col gap-2">
             <div class="flex justify-between items-center text-xs">
-              <span class="text-zinc-300 font-bold">다음 줄 미리보기</span>
-              <span id="val-next-lines" class="mono text-cyan-400 font-bold bg-black px-2 py-0.5 rounded border border-[#23232d]">0줄</span>
+              <span class="text-zinc-300 font-bold text-[11.5px]">다음 줄 미리보기</span>
+              <span id="val-next-lines" class="mono text-cyan-400 font-bold bg-black px-2 py-0.5 rounded border border-[#23232d] text-[11px]">0줄</span>
             </div>
             <input type="range" id="slider-next-lines" min="0" max="4" value="0" oninput="updateDisplaySettings()" />
           </div>
         </div>
 
         <!-- Row 2: Bold Toggle + Lyric Color Presets -->
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-3.5">
-          <div class="flex items-center justify-between bg-[#131319] border border-[#22222c] rounded px-4 py-2.5">
-            <span class="text-xs font-bold text-zinc-200">사람 이름 볼드 (BOLD)</span>
-            <button type="button" onclick="togglePartBold()" id="btn-part-bold" class="console-btn h-8 px-4 rounded text-xs font-extrabold border">BOLD: ON</button>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-2.5">
+          <div class="flex items-center justify-between bg-[#131319] border border-[#22222c] rounded px-3.5 py-2">
+            <span class="text-[11.5px] font-bold text-zinc-200">사람 이름 볼드 (BOLD)</span>
+            <button type="button" onclick="togglePartBold()" id="btn-part-bold" class="console-btn h-7 px-3.5 rounded text-[11px] font-extrabold border">BOLD: ON</button>
           </div>
 
-          <div class="flex items-center justify-between bg-[#131319] border border-[#22222c] rounded px-4 py-2.5 gap-2">
-            <span class="text-xs font-bold text-zinc-200 shrink-0">가사 색상</span>
+          <div class="flex items-center justify-between bg-[#131319] border border-[#22222c] rounded px-3.5 py-2 gap-2">
+            <span class="text-[11.5px] font-bold text-zinc-200 shrink-0">가사 색상</span>
             <div class="flex items-center gap-1.5">
-              <button type="button" onclick="setLyricColor('#FFFFFF')" data-lcolor="#FFFFFF" class="console-btn lyric-preset-btn h-8 px-3 rounded text-xs font-extrabold border" style="background:#0a0a0d; color:#FFFFFF;">흰색</button>
-              <button type="button" onclick="setLyricColor('#39FF14')" data-lcolor="#39FF14" class="console-btn lyric-preset-btn h-8 px-3 rounded text-xs font-extrabold border" style="background:#0a0a0d; color:#39FF14;">형광그린</button>
-              <button type="button" onclick="setLyricColor('#FFF01F')" data-lcolor="#FFF01F" class="console-btn lyric-preset-btn h-8 px-3 rounded text-xs font-extrabold border" style="background:#0a0a0d; color:#FFF01F;">형광노랑</button>
-              <button type="button" onclick="setLyricColor('#00E5FF')" data-lcolor="#00E5FF" class="console-btn lyric-preset-btn h-8 px-3 rounded text-xs font-extrabold border" style="background:#0a0a0d; color:#00E5FF;">형광스카이</button>
+              <button type="button" onclick="setLyricColor('#FFFFFF')" data-lcolor="#FFFFFF" class="console-btn lyric-preset-btn h-7 px-2.5 rounded text-[11px] font-extrabold border" style="background:#0a0a0d; color:#FFFFFF;">흰색</button>
+              <button type="button" onclick="setLyricColor('#39FF14')" data-lcolor="#39FF14" class="console-btn lyric-preset-btn h-7 px-2.5 rounded text-[11px] font-extrabold border" style="background:#0a0a0d; color:#39FF14;">형광그린</button>
+              <button type="button" onclick="setLyricColor('#FFF01F')" data-lcolor="#FFF01F" class="console-btn lyric-preset-btn h-7 px-2.5 rounded text-[11px] font-extrabold border" style="background:#0a0a0d; color:#FFF01F;">형광노랑</button>
+              <button type="button" onclick="setLyricColor('#00E5FF')" data-lcolor="#00E5FF" class="console-btn lyric-preset-btn h-7 px-2.5 rounded text-[11px] font-extrabold border" style="background:#0a0a0d; color:#00E5FF;">형광스카이</button>
             </div>
           </div>
         </div>
 
         <!-- Row 3: Part Color Patch -->
-        <div class="bg-[#131319] border border-[#22222c] rounded p-3 flex flex-col gap-2.5">
+        <div class="bg-[#131319] border border-[#22222c] rounded px-3 py-2 flex flex-col gap-1.5">
           <div class="flex items-center justify-between">
             <span class="module-label">PART COLOR PATCH (사람 이름별 색상)</span>
-            <span class="text-[11px] text-zinc-500">[이름] 태그 자동 매핑</span>
+            <span class="text-[10.5px] text-zinc-500">[이름] 태그 자동 매핑</span>
           </div>
-          <div id="part-colors-container" class="flex flex-wrap gap-2"></div>
+          <div id="part-colors-container" class="flex flex-wrap gap-1.5 max-h-14 overflow-y-auto"></div>
         </div>
       </div>
 
       <!-- RIGHT 2 COLS: TIMER STACK & BIG STAGE OUTPUT BUTTONS -->
-      <div class="lg:col-span-3 xl:col-span-2 flex flex-col gap-2 justify-between">
+      <div class="lg:col-span-3 xl:col-span-2 flex flex-col gap-1.5 justify-between min-h-0">
 
         <!-- Monitor Show / Fullscreen Timer Toggles -->
         <div class="grid grid-cols-2 gap-1.5">
-          <button type="button" onclick="toggleShowTimer()" id="btn-show-timer" class="console-btn h-8 px-2 rounded text-[11px] font-extrabold border truncate">모니터 표시: ON</button>
-          <button type="button" onclick="toggleFullscreenTimer()" id="btn-fs-timer" class="console-btn h-8 px-2 rounded text-[11px] font-bold border truncate">전체화면 타이머: OFF</button>
+          <button type="button" onclick="toggleShowTimer()" id="btn-show-timer" class="console-btn h-7 px-2 rounded text-[10.5px] font-extrabold border truncate">모니터 표시: ON</button>
+          <button type="button" onclick="toggleFullscreenTimer()" id="btn-fs-timer" class="console-btn h-7 px-2 rounded text-[10.5px] font-bold border truncate">전체화면 타이머: OFF</button>
         </div>
 
         <!-- 3 Stacked Timer Mode Buttons -->
-        <div class="flex flex-col gap-1.5">
-          <button type="button" onclick="setTimerMode('CLOCK')" id="tmode-CLOCK" class="console-btn h-7 rounded text-[11px] font-extrabold border">현재시각 (CLOCK)</button>
-          <button type="button" onclick="setTimerMode('COUNTDOWN')" id="tmode-COUNTDOWN" class="console-btn h-7 rounded text-[11px] font-bold border">카운트다운 (REM)</button>
-          <button type="button" onclick="setTimerMode('ELAPSED')" id="tmode-ELAPSED" class="console-btn h-7 rounded text-[11px] font-bold border">경과시간 (ELAPSED)</button>
+        <div class="flex flex-col gap-1">
+          <button type="button" onclick="setTimerMode('CLOCK')" id="tmode-CLOCK" class="console-btn h-6 rounded text-[10.5px] font-extrabold border">현재시각 (CLOCK)</button>
+          <button type="button" onclick="setTimerMode('COUNTDOWN')" id="tmode-COUNTDOWN" class="console-btn h-6 rounded text-[10.5px] font-bold border">카운트다운 (REM)</button>
+          <button type="button" onclick="setTimerMode('ELAPSED')" id="tmode-ELAPSED" class="console-btn h-6 rounded text-[10.5px] font-bold border">경과시간 (ELAPSED)</button>
         </div>
 
         <!-- Digital Clock / Timer Readout Box -->
-        <div class="bg-[#09090c] border border-[#23232d] rounded px-3 py-2 flex flex-col items-center justify-center gap-1.5">
-          <div id="operator-timer-readout" class="mono text-3xl font-extrabold text-white tracking-wider">00:00:00</div>
-          <div id="timer-control-bar" class="flex items-center justify-center gap-1.5 w-full">
+        <div class="bg-[#09090c] border border-[#23232d] rounded px-2.5 py-1.5 flex flex-col items-center justify-center gap-1">
+          <div id="operator-timer-readout" class="mono text-2xl font-extrabold text-white tracking-wider leading-none">00:00:00</div>
+          <div id="timer-control-bar" class="flex items-center justify-center gap-1 w-full pt-0.5">
             <div id="countdown-inputs" class="flex items-center gap-1 bg-[#121217] border border-[#262632] px-1.5 py-0.5 rounded">
-              <input type="number" id="input-cd-min" min="0" max="99" value="3" onchange="updateCountdownPreset()" class="w-9 bg-black border border-[#2e2e3b] rounded py-0.5 text-center mono text-[11px] font-bold text-white outline-none" />
+              <input type="number" id="input-cd-min" min="0" max="99" value="3" onchange="updateCountdownPreset()" class="w-8 bg-black border border-[#2e2e3b] rounded py-0.5 text-center mono text-[10.5px] font-bold text-white outline-none" />
               <span class="mono text-zinc-500 font-bold text-xs">:</span>
-              <input type="number" id="input-cd-sec" min="0" max="59" value="0" onchange="updateCountdownPreset()" class="w-9 bg-black border border-[#2e2e3b] rounded py-0.5 text-center mono text-[11px] font-bold text-white outline-none" />
+              <input type="number" id="input-cd-sec" min="0" max="59" value="0" onchange="updateCountdownPreset()" class="w-8 bg-black border border-[#2e2e3b] rounded py-0.5 text-center mono text-[10.5px] font-bold text-white outline-none" />
             </div>
-            <button type="button" onclick="startOrPauseTimer()" id="btn-timer-start" class="console-btn h-7 px-2.5 rounded bg-emerald-500 text-black font-extrabold text-[11px]">START</button>
-            <button type="button" onclick="resetTimer()" id="btn-timer-reset" class="console-btn h-7 px-2 rounded bg-[#181820] border border-[#2d2d3a] text-zinc-200 font-bold text-[11px]">RESET</button>
+            <button type="button" onclick="startOrPauseTimer()" id="btn-timer-start" class="console-btn h-6 px-2 rounded bg-emerald-500 text-black font-extrabold text-[10.5px]">START</button>
+            <button type="button" onclick="resetTimer()" id="btn-timer-reset" class="console-btn h-6 px-1.5 rounded bg-[#181820] border border-[#2d2d3a] text-zinc-200 font-bold text-[10.5px]">RESET</button>
           </div>
         </div>
 
         <!-- Large Stage Output Button -->
-        <button type="button" onclick="openDisplayPickerModal()" class="console-btn py-3 px-3 rounded-md bg-cyan-500 hover:bg-cyan-400 text-black flex flex-col items-center justify-center gap-1 shadow-[0_0_20px_rgba(6,182,212,0.28)]">
-          <div class="flex items-center gap-1.5 font-black text-sm">
-            <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+        <button type="button" onclick="openDisplayPickerModal()" class="console-btn py-2 px-2.5 rounded-md bg-cyan-500 hover:bg-cyan-400 text-black flex flex-col items-center justify-center gap-0.5 shadow-[0_0_20px_rgba(6,182,212,0.28)]">
+          <div class="flex items-center gap-1.5 font-black text-xs">
+            <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
               <rect x="2" y="3" width="20" height="14" rx="2" />
               <path d="M8 21h8M12 17v4" />
             </svg>
             <span>외부 무대 모니터 창 열기</span>
           </div>
-          <span class="mono font-extrabold text-[10px] tracking-wider opacity-85">(STAGE OUTPUT)</span>
+          <span class="mono font-extrabold text-[9.5px] tracking-wider opacity-85">(STAGE OUTPUT)</span>
         </button>
 
         <!-- Large Identify Monitors Button -->
-        <button type="button" onclick="identifyAllMonitors()" class="console-btn py-3 px-3 rounded-md bg-[#11151c] hover:bg-[#17202b] border border-cyan-500/60 text-cyan-300 font-extrabold text-sm flex items-center justify-center gap-2">
-          <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4">
+        <button type="button" onclick="identifyAllMonitors()" class="console-btn py-2 px-2.5 rounded-md bg-[#11151c] hover:bg-[#17202b] border border-cyan-500/60 text-cyan-300 font-extrabold text-xs flex items-center justify-center gap-1.5">
+          <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4">
             <rect x="2" y="3" width="20" height="14" rx="2" />
             <path d="M12 7v6M10 9l2-2" />
           </svg>
@@ -897,7 +896,7 @@
           } catch (e) {}
           if (outBadge) {
             outBadge.textContent = `OUT: ${targetScr.index}번 모니터`;
-            outBadge.className = 'ml-1 mono text-[11px] font-bold px-2 py-0.5 rounded bg-cyan-500/15 text-cyan-300 border border-cyan-500/40';
+            outBadge.className = 'ml-1 mono text-[10.5px] font-bold px-2 py-0.5 rounded bg-cyan-500/15 text-cyan-300 border border-cyan-500/40';
           }
         }
         stageWindowRef.focus();
@@ -923,11 +922,11 @@
         } catch (e) {}
         if (outBadge) {
           outBadge.textContent = `OUT: ${targetScr.index}번 모니터`;
-          outBadge.className = 'ml-1 mono text-[11px] font-bold px-2 py-0.5 rounded bg-cyan-500/15 text-cyan-300 border border-cyan-500/40';
+          outBadge.className = 'ml-1 mono text-[10.5px] font-bold px-2 py-0.5 rounded bg-cyan-500/15 text-cyan-300 border border-cyan-500/40';
         }
       } else if (outBadge) {
         outBadge.textContent = 'OUT: 연결됨';
-        outBadge.className = 'ml-1 mono text-[11px] font-bold px-2 py-0.5 rounded bg-cyan-500/15 text-cyan-300 border border-cyan-500/40';
+        outBadge.className = 'ml-1 mono text-[10.5px] font-bold px-2 py-0.5 rounded bg-cyan-500/15 text-cyan-300 border border-cyan-500/40';
       }
 
       const doc = popup.document;
@@ -1273,24 +1272,24 @@
         const active = state.cueMode === m;
         if (m === 'STOP') {
           btn.className = active
-            ? 'console-btn h-8 px-3.5 rounded font-extrabold text-xs border border-[#CC0000] bg-[#CC0000] text-white'
-            : 'console-btn h-8 px-3.5 rounded font-bold text-xs border border-[#2b2b37] bg-[#15151b] text-[#e52222] hover:border-[#CC0000]';
+            ? 'console-btn h-7 px-3 rounded font-extrabold text-[11px] border border-[#CC0000] bg-[#CC0000] text-white'
+            : 'console-btn h-7 px-3 rounded font-bold text-[11px] border border-[#2b2b37] bg-[#15151b] text-[#e52222] hover:border-[#CC0000]';
         } else if (m === 'NORMAL') {
           btn.className = active
-            ? 'console-btn h-8 px-3.5 rounded font-extrabold text-xs border border-emerald-400 bg-emerald-500 text-black'
-            : 'console-btn h-8 px-3.5 rounded font-bold text-xs border border-[#2b2b37] bg-[#15151b] text-zinc-300 hover:bg-[#1e1e26]';
+            ? 'console-btn h-7 px-3 rounded font-extrabold text-[11px] border border-emerald-400 bg-emerald-500 text-black'
+            : 'console-btn h-7 px-3 rounded font-bold text-[11px] border border-[#2b2b37] bg-[#15151b] text-zinc-300 hover:bg-[#1e1e26]';
         } else if (m === 'TALK') {
           btn.className = active
-            ? 'console-btn h-8 px-3.5 rounded font-extrabold text-xs border border-amber-300 bg-amber-500 text-black'
-            : 'console-btn h-8 px-3.5 rounded font-bold text-xs border border-[#2b2b37] bg-[#15151b] text-amber-400 hover:bg-[#1e1e26]';
+            ? 'console-btn h-7 px-3 rounded font-extrabold text-[11px] border border-amber-300 bg-amber-500 text-black'
+            : 'console-btn h-7 px-3 rounded font-bold text-[11px] border border-[#2b2b37] bg-[#15151b] text-amber-400 hover:bg-[#1e1e26]';
         } else if (m === 'STANDBY') {
           btn.className = active
-            ? 'console-btn h-8 px-3.5 rounded font-extrabold text-xs border border-cyan-300 bg-cyan-500 text-black'
-            : 'console-btn h-8 px-3.5 rounded font-bold text-xs border border-[#2b2b37] bg-[#15151b] text-cyan-400 hover:bg-[#1e1e26]';
+            ? 'console-btn h-7 px-3 rounded font-extrabold text-[11px] border border-cyan-300 bg-cyan-500 text-black'
+            : 'console-btn h-7 px-3 rounded font-bold text-[11px] border border-[#2b2b37] bg-[#15151b] text-cyan-400 hover:bg-[#1e1e26]';
         } else {
           btn.className = active
-            ? 'console-btn h-8 px-3.5 rounded font-extrabold text-xs border border-zinc-300 bg-zinc-700 text-white'
-            : 'console-btn h-8 px-3.5 rounded font-bold text-xs border border-[#2b2b37] bg-[#15151b] text-zinc-400 hover:bg-[#1e1e26]';
+            ? 'console-btn h-7 px-3 rounded font-extrabold text-[11px] border border-zinc-300 bg-zinc-700 text-white'
+            : 'console-btn h-7 px-3 rounded font-bold text-[11px] border border-[#2b2b37] bg-[#15151b] text-zinc-400 hover:bg-[#1e1e26]';
         }
       });
 
@@ -1298,32 +1297,32 @@
       if (btnMirror) {
         btnMirror.textContent = `좌우반전: ${state.mirror ? 'ON' : 'OFF'}`;
         btnMirror.className = state.mirror
-          ? 'console-btn h-8 px-3 rounded bg-cyan-500 text-black font-extrabold text-xs'
-          : 'console-btn h-8 px-3 rounded bg-[#15151b] hover:bg-[#1e1e26] border border-[#2b2b36] text-zinc-200 font-bold text-xs';
+          ? 'console-btn h-7 px-2.5 rounded bg-cyan-500 text-black font-extrabold text-[11px]'
+          : 'console-btn h-7 px-2.5 rounded bg-[#15151b] hover:bg-[#1e1e26] border border-[#2b2b36] text-zinc-200 font-bold text-[11px]';
       }
 
       const btnShowTimer = document.getElementById('btn-show-timer');
       if (btnShowTimer) {
         btnShowTimer.textContent = `모니터 표시: ${state.showTimerOnMonitor ? 'ON' : 'OFF'}`;
         btnShowTimer.className = state.showTimerOnMonitor
-          ? 'console-btn h-8 px-2 rounded text-[11px] font-extrabold border border-emerald-400 bg-emerald-500 text-black truncate'
-          : 'console-btn h-8 px-2 rounded text-[11px] font-bold border border-[#2b2b37] bg-[#16161d] text-zinc-400 truncate';
+          ? 'console-btn h-7 px-2 rounded text-[10.5px] font-extrabold border border-emerald-400 bg-emerald-500 text-black truncate'
+          : 'console-btn h-7 px-2 rounded text-[10.5px] font-bold border border-[#2b2b37] bg-[#16161d] text-zinc-400 truncate';
       }
 
       const btnFsTimer = document.getElementById('btn-fs-timer');
       if (btnFsTimer) {
         btnFsTimer.textContent = `전체화면 타이머: ${state.fullscreenTimer ? 'ON' : 'OFF'}`;
         btnFsTimer.className = state.fullscreenTimer
-          ? 'console-btn h-8 px-2 rounded text-[11px] font-extrabold border border-amber-300 bg-amber-500 text-black truncate'
-          : 'console-btn h-8 px-2 rounded text-[11px] font-bold border border-[#2b2b37] bg-[#16161d] text-zinc-400 truncate';
+          ? 'console-btn h-7 px-2 rounded text-[10.5px] font-extrabold border border-amber-300 bg-amber-500 text-black truncate'
+          : 'console-btn h-7 px-2 rounded text-[10.5px] font-bold border border-[#2b2b37] bg-[#16161d] text-zinc-400 truncate';
       }
 
       ['CLOCK', 'COUNTDOWN', 'ELAPSED'].forEach((tm) => {
         const b = document.getElementById(`tmode-${tm}`);
         if (!b) return;
         b.className = state.timerMode === tm
-          ? 'console-btn h-7 rounded text-[11px] font-extrabold border border-cyan-400 bg-cyan-500 text-black'
-          : 'console-btn h-7 rounded text-[11px] font-bold border border-[#2b2b37] bg-[#15151b] text-zinc-400 hover:bg-[#1e1e26]';
+          ? 'console-btn h-6 rounded text-[10.5px] font-extrabold border border-cyan-400 bg-cyan-500 text-black'
+          : 'console-btn h-6 rounded text-[10.5px] font-bold border border-[#2b2b37] bg-[#15151b] text-zinc-400 hover:bg-[#1e1e26]';
       });
 
       const controlBar = document.getElementById('timer-control-bar');
@@ -1339,16 +1338,16 @@
       if (btnStart) {
         btnStart.textContent = state.timerRunning ? 'PAUSE' : 'START';
         btnStart.className = state.timerRunning
-          ? 'console-btn h-7 px-2.5 rounded bg-amber-500 hover:bg-amber-400 text-black font-extrabold text-[11px]'
-          : 'console-btn h-7 px-2.5 rounded bg-emerald-500 hover:bg-emerald-400 text-black font-extrabold text-[11px]';
+          ? 'console-btn h-6 px-2 rounded bg-amber-500 hover:bg-amber-400 text-black font-extrabold text-[10.5px]'
+          : 'console-btn h-6 px-2 rounded bg-emerald-500 hover:bg-emerald-400 text-black font-extrabold text-[10.5px]';
       }
 
       const btnPartBold = document.getElementById('btn-part-bold');
       if (btnPartBold) {
         btnPartBold.textContent = state.partBold ? 'BOLD: ON' : 'REGULAR';
         btnPartBold.className = state.partBold
-          ? 'console-btn h-8 px-4 rounded text-xs font-extrabold border border-cyan-400 bg-cyan-500 text-black'
-          : 'console-btn h-8 px-4 rounded text-xs font-bold border border-[#2b2b37] bg-[#181820] text-zinc-300';
+          ? 'console-btn h-7 px-3.5 rounded text-[11px] font-extrabold border border-cyan-400 bg-cyan-500 text-black'
+          : 'console-btn h-7 px-3.5 rounded text-[11px] font-bold border border-[#2b2b37] bg-[#181820] text-zinc-300';
       }
 
       document.querySelectorAll('.lyric-preset-btn').forEach((btn) => {
@@ -1371,14 +1370,14 @@
             : 'hover:bg-[#15151d] border border-transparent';
           if (item.type === 'SECTION') {
             return `
-              <div onclick="jumpToLine(${idx})" class="px-2 py-1 rounded cursor-pointer text-[11px] mono text-amber-400 font-bold ${rowBg}">
+              <div onclick="jumpToLine(${idx})" class="px-2 py-0.5 rounded cursor-pointer text-[11px] mono text-amber-400 font-bold ${rowBg}">
                 <span class="text-zinc-500 mr-1.5">${pad2(idx + 1)}</span> — ${escapeHTML(item.text)} —
               </div>
             `;
           }
           const pColor = item.part ? (state.partColors[item.part] || '#39FF14') : '#71717a';
           return `
-            <div onclick="jumpToLine(${idx})" class="px-2 py-1 rounded cursor-pointer text-[11px] flex items-center gap-1.5 ${rowBg}">
+            <div onclick="jumpToLine(${idx})" class="px-2 py-0.5 rounded cursor-pointer text-[11px] flex items-center gap-1.5 ${rowBg}">
               <span class="mono text-zinc-500 shrink-0">${pad2(idx + 1)}</span>
               ${item.part ? `<span class="font-extrabold shrink-0" style="color:${pColor};">[${escapeHTML(item.part)}]</span>` : ''}
               <span class="${isCurrent ? 'text-white font-bold' : 'text-zinc-300'} truncate">${escapeHTML(item.text)}</span>
@@ -1401,7 +1400,7 @@
       const outBadge = document.getElementById('active-output-monitor-badge');
       if (outBadge && (!stageWindowRef || stageWindowRef.closed)) {
         outBadge.textContent = 'OUT: 미연결';
-        outBadge.className = 'ml-1 mono text-[11px] font-bold px-2 py-0.5 rounded bg-[#15151b] text-zinc-500 border border-[#23232d]';
+        outBadge.className = 'ml-1 mono text-[10.5px] font-bold px-2 py-0.5 rounded bg-[#15151b] text-zinc-500 border border-[#23232d]';
       }
 
       const opReadout = document.getElementById('operator-timer-readout');
@@ -1430,13 +1429,13 @@
       container.innerHTML = state.setlist.map((song, idx) => {
         const active = idx === state.currentSongIndex;
         return `
-          <div onclick="selectSong(${idx})" class="flex items-center justify-between px-2.5 py-1.5 rounded cursor-pointer border transition ${active ? 'bg-cyan-500/15 border-cyan-500/70 text-white' : 'bg-[#131319] border-[#22222c] text-zinc-300 hover:bg-[#1a1a22]'}">
+          <div onclick="selectSong(${idx})" class="flex items-center justify-between px-2 py-1 rounded cursor-pointer border transition ${active ? 'bg-cyan-500/15 border-cyan-500/70 text-white' : 'bg-[#131319] border-[#22222c] text-zinc-300 hover:bg-[#1a1a22]'}">
             <div class="flex items-center gap-2 truncate">
-              <span class="mono text-[11px] font-extrabold ${active ? 'text-cyan-400' : 'text-zinc-500'}">#${pad2(idx + 1)}</span>
+              <span class="mono text-[10.5px] font-extrabold ${active ? 'text-cyan-400' : 'text-zinc-500'}">#${pad2(idx + 1)}</span>
               <span class="text-[11px] font-bold truncate">${escapeHTML(song.title)}</span>
             </div>
             <div class="flex items-center gap-1 shrink-0">
-              ${song.bpm ? `<span class="mono text-[10px] px-1.5 py-0.5 rounded bg-black border border-[#24242f] text-amber-400">${escapeHTML(song.bpm)}</span>` : ''}
+              ${song.bpm ? `<span class="mono text-[9.5px] px-1.5 py-0.5 rounded bg-black border border-[#24242f] text-amber-400">${escapeHTML(song.bpm)}</span>` : ''}
               ${state.setlist.length > 1 ? `<button type="button" onclick="deleteSong(event, ${idx})" class="w-4 h-4 rounded bg-[#1d1d26] hover:bg-red-900 text-zinc-400 hover:text-white text-[9px] font-bold flex items-center justify-center">✕</button>` : ''}
             </div>
           </div>
@@ -1453,9 +1452,9 @@
         return;
       }
       container.innerHTML = entries.map(([name, color]) => `
-        <label class="console-btn flex items-center gap-2 bg-[#0b0b0f] border border-[#272733] rounded px-3 py-1.5 cursor-pointer hover:border-zinc-500">
-          <input type="color" value="${color}" onchange="changePartColor('${escapeHTML(name)}', this.value)" class="w-3.5 h-3.5 bg-transparent border-0 cursor-pointer" />
-          <span class="text-xs font-extrabold" style="color:${color};">${escapeHTML(name)}</span>
+        <label class="console-btn flex items-center gap-1.5 bg-[#0b0b0f] border border-[#272733] rounded px-2.5 py-1 cursor-pointer hover:border-zinc-500">
+          <input type="color" value="${color}" onchange="changePartColor('${escapeHTML(name)}', this.value)" class="w-3 h-3 bg-transparent border-0 cursor-pointer" />
+          <span class="text-[11px] font-extrabold" style="color:${color};">${escapeHTML(name)}</span>
         </label>
       `).join('');
     }
