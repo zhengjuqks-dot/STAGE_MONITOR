@@ -1,0 +1,1868 @@
+<!DOCTYPE html>
+<html lang="ko" data-type="software" data-radius="sharp">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>STAGE PROMPTER PRO — LIVE CUE CONSOLE</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@500;600;700;800&family=Noto+Sans+KR:wght@400;500;700;900&display=swap');
+
+    :root {
+      --bg-canvas: #070709;
+      --bg-panel: #0e0e12;
+      --bg-surface: #15151b;
+      --bg-elevated: #1c1c24;
+      --border-subtle: #23232d;
+      --border-strong: #343442;
+      --accent-cyan: #06b6d4;
+      --accent-emerald: #10b981;
+      --accent-amber: #f59e0b;
+      --accent-crimson: #cc0000;
+      --text-primary: #f4f4f6;
+      --text-secondary: #a1a1aa;
+      --text-muted: #6e6e7a;
+    }
+
+    * {
+      box-sizing: border-box;
+      user-select: none;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      background-color: var(--bg-canvas);
+      color: var(--text-primary);
+      font-family: 'Inter', 'Noto Sans KR', -apple-system, BlinkMacSystemFont, sans-serif;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .mono {
+      font-family: 'JetBrains Mono', monospace;
+      font-variant-numeric: tabular-nums;
+    }
+
+    ::-webkit-scrollbar {
+      width: 5px;
+      height: 5px;
+    }
+    ::-webkit-scrollbar-track {
+      background: var(--bg-panel);
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #2b2b36;
+      border-radius: 2px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #424252;
+    }
+
+    .console-btn {
+      transition: transform 0.08s cubic-bezier(0.2, 0, 0, 1), background-color 0.14s ease, border-color 0.14s ease, box-shadow 0.14s ease;
+    }
+    .console-btn:hover {
+      transform: translateY(-1px);
+    }
+    .console-btn:active {
+      transform: translateY(1px);
+    }
+    .console-btn:focus-visible {
+      outline: 2px solid var(--accent-cyan);
+      outline-offset: 2px;
+    }
+
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      background: #22222b;
+      height: 6px;
+      border-radius: 2px;
+      outline: none;
+      border: 1px solid #2e2e3a;
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 14px;
+      height: 20px;
+      border-radius: 2px;
+      background: #e4e4e7;
+      cursor: pointer;
+      border: 1px solid #09090b;
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.7), inset 0 1px 0 rgba(255, 255, 255, 0.6);
+      transition: background-color 0.12s ease;
+    }
+    input[type="range"]::-webkit-slider-thumb:hover {
+      background: #22d3ee;
+    }
+
+    .console-module {
+      background-color: var(--bg-panel);
+      border: 1px solid var(--border-subtle);
+      border-radius: 6px;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.03);
+    }
+
+    .module-label {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--text-secondary);
+    }
+
+    .stage-container {
+      container-type: inline-size;
+      background-color: #000000;
+      color: #ffffff;
+    }
+
+    .mirror-x {
+      transform: scaleX(-1);
+    }
+
+    .huge-time-6 {
+      font-size: clamp(48px, 21cqw, 460px);
+      line-height: 1;
+      letter-spacing: -0.03em;
+    }
+    .huge-time-8 {
+      font-size: clamp(38px, 15.5cqw, 340px);
+      line-height: 1;
+      letter-spacing: -0.03em;
+    }
+    .huge-stop-text {
+      font-size: clamp(64px, 23cqw, 520px);
+      line-height: 1;
+      letter-spacing: 0.04em;
+    }
+    .huge-cue-text {
+      font-size: clamp(44px, 13cqw, 280px);
+      line-height: 1.05;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- TOP CONSOLE HEADER BAR -->
+  <header class="bg-[#0c0c10] border-b border-[#23232d] px-5 py-3 flex flex-wrap items-center justify-between gap-4">
+    <div class="flex items-center gap-3.5">
+      <div class="flex items-center gap-2.5 bg-[#15151b] border border-[#282834] px-3 py-1.5 rounded">
+        <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 shadow-[0_0_8px_rgba(16,185,129,0.75)]"></span>
+        <span class="mono font-extrabold tracking-wider text-xs text-zinc-100">STAGE PROMPTER PRO</span>
+      </div>
+      <div class="hidden sm:flex items-center gap-2 text-xs mono text-zinc-400">
+        <span class="px-2 py-0.5 rounded bg-[#15151b] border border-[#23232d] text-zinc-400">CONSOLE v2.8</span>
+        <span class="text-zinc-600">|</span>
+        <span>SYS <b id="header-sys-clock" class="text-zinc-200 font-bold">00:00:00</b></span>
+      </div>
+    </div>
+
+    <div class="flex flex-wrap items-center gap-2">
+      <!-- IDENTIFY MONITORS BUTTON -->
+      <button type="button" onclick="identifyAllMonitors()" class="console-btn h-9 px-3.5 rounded bg-[#15151b] hover:bg-[#1f1f29] border border-cyan-500/50 text-cyan-300 font-extrabold text-xs tracking-wide flex items-center gap-1.5">
+        <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4">
+          <rect x="2" y="3" width="20" height="14" rx="2" />
+          <path d="M12 7v6M10 9l2-2" />
+        </svg>
+        <span>모니터 번호 식별</span>
+      </button>
+
+      <!-- OPEN DISPLAY PICKER MODAL BUTTON -->
+      <button type="button" onclick="openDisplayPickerModal()" class="console-btn h-9 px-4 rounded bg-cyan-500 hover:bg-cyan-400 text-black font-extrabold text-xs tracking-wide flex items-center gap-2 shadow-[0_0_16px_rgba(6,182,212,0.25)]">
+        <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+          <rect x="2" y="3" width="20" height="14" rx="2" />
+          <path d="M8 21h8M12 17v4" />
+        </svg>
+        <span>외부 무대 모니터 창 열기 (STAGE OUTPUT)</span>
+      </button>
+
+      <div class="h-5 w-[1px] bg-[#23232d] mx-1 hidden sm:block"></div>
+
+      <button type="button" onclick="toggleMirror()" id="btn-mirror" class="console-btn h-9 px-3 rounded bg-[#15151b] hover:bg-[#1e1e26] border border-[#2b2b36] text-zinc-200 font-bold text-xs">
+        좌우반전: OFF
+      </button>
+      <button type="button" onclick="exportSetlist()" class="console-btn h-9 px-3 rounded bg-[#15151b] hover:bg-[#1e1e26] border border-[#2b2b36] text-zinc-200 font-bold text-xs">
+        JSON 저장
+      </button>
+      <label class="console-btn h-9 px-3 rounded bg-[#15151b] hover:bg-[#1e1e26] border border-[#2b2b36] text-zinc-200 font-bold text-xs flex items-center cursor-pointer">
+        JSON 불러오기
+        <input type="file" accept=".json" onchange="importSetlist(event)" class="hidden" />
+      </label>
+    </div>
+  </header>
+
+  <!-- HARDWARE-STYLE INSTANT CUE STRIP -->
+  <section class="bg-[#0a0a0d] border-b border-[#23232d] px-5 py-2.5 flex flex-wrap items-center justify-between gap-3">
+    <div class="flex flex-wrap items-center gap-2">
+      <span class="module-label mr-1.5 flex items-center gap-1.5">
+        <span class="w-1.5 h-1.5 bg-cyan-500 inline-block"></span>
+        MASTER CUE
+      </span>
+      <button type="button" onclick="setCueMode('NORMAL')" id="cue-NORMAL" class="console-btn h-9 px-3.5 rounded font-bold text-xs border">
+        [1] NORMAL (가사출력)
+      </button>
+      <button type="button" onclick="setCueMode('STOP')" id="cue-STOP" class="console-btn h-9 px-3.5 rounded font-bold text-xs border">
+        [2] STOP
+      </button>
+      <button type="button" onclick="setCueMode('TALK')" id="cue-TALK" class="console-btn h-9 px-3.5 rounded font-bold text-xs border">
+        [3] TALK / MC
+      </button>
+      <button type="button" onclick="setCueMode('STANDBY')" id="cue-STANDBY" class="console-btn h-9 px-3.5 rounded font-bold text-xs border">
+        [4] STANDBY / COUNT
+      </button>
+      <button type="button" onclick="setCueMode('BLACKOUT')" id="cue-BLACKOUT" class="console-btn h-9 px-3.5 rounded font-bold text-xs border">
+        [5] BLACKOUT
+      </button>
+    </div>
+
+    <div class="mono text-[11px] text-zinc-400 flex flex-wrap items-center gap-3 bg-[#121217] border border-[#22222b] px-3 py-1.5 rounded">
+      <span><kbd class="text-zinc-200 font-bold">1~5</kbd> 큐전환</span>
+      <span class="text-zinc-700">·</span>
+      <span><kbd class="text-zinc-200 font-bold">←/→</kbd> <kbd class="text-zinc-200 font-bold">6/7</kbd> 곡이동</span>
+      <span class="text-zinc-700">·</span>
+      <span><kbd class="text-zinc-200 font-bold">↑/↓</kbd> <kbd class="text-zinc-200 font-bold">8/9</kbd> 줄이동</span>
+      <span class="text-zinc-700">·</span>
+      <span><kbd class="text-zinc-200 font-bold">0</kbd> 첫줄</span>
+    </div>
+  </section>
+
+  <!-- MAIN WORKSPACE GRID -->
+  <main class="flex-1 grid grid-cols-1 lg:grid-cols-12 gap-4 p-4 max-w-[1920px] w-full mx-auto">
+
+    <!-- LEFT COLUMN: LIVE MONITOR & CONSOLE CONTROLS (7 COLS) -->
+    <div class="lg:col-span-7 flex flex-col gap-4">
+
+      <!-- MONITOR MODULE -->
+      <div class="console-module p-4 flex flex-col gap-3">
+        <div class="flex items-center justify-between">
+          <div class="flex items-center gap-2">
+            <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+            <span class="module-label text-zinc-200">LIVE STAGE FEED (실시간 무대 송출 화면)</span>
+          </div>
+          <div class="flex items-center gap-2">
+            <span id="active-output-monitor-badge" class="mono text-[11px] font-bold px-2 py-0.5 rounded bg-[#15151b] text-zinc-400 border border-[#262631]">OUT: 미연결</span>
+            <span id="preview-cue-badge" class="mono text-[11px] font-bold px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">ON AIR</span>
+            <span id="preview-line-counter" class="mono text-xs font-extrabold text-cyan-400 bg-[#15151b] border border-[#262631] px-2.5 py-0.5 rounded">LINE 1 / 1</span>
+          </div>
+        </div>
+
+        <!-- 16:9 STAGE MONITOR PREVIEW BOX -->
+        <div class="w-full aspect-video rounded border border-[#2a2a35] overflow-hidden shadow-[0_12px_32px_rgba(0,0,0,0.85)] relative bg-black">
+          <div id="operator-stage-preview" class="stage-container w-full h-full flex flex-col justify-between relative overflow-hidden"></div>
+        </div>
+
+        <!-- TRANSPORT & LINE NAVIGATION -->
+        <div class="grid grid-cols-4 gap-2 pt-1">
+          <button type="button" onclick="prevSong()" class="console-btn h-10 rounded bg-[#16161d] hover:bg-[#1f1f29] border border-[#2b2b37] font-bold text-xs text-zinc-200 flex items-center justify-center gap-1.5">
+            <span class="text-zinc-400">◀</span> [6] 이전 곡
+          </button>
+          <button type="button" onclick="prevLine()" class="console-btn h-10 rounded bg-[#16161d] hover:bg-[#1f1f29] border border-[#2b2b37] font-bold text-xs text-zinc-200 flex items-center justify-center gap-1.5">
+            <span class="text-zinc-400">▲</span> [8] 이전 줄
+          </button>
+          <button type="button" onclick="nextLine()" class="console-btn h-10 rounded bg-cyan-500 hover:bg-cyan-400 text-black font-extrabold text-xs flex items-center justify-center gap-1.5 shadow-[0_0_14px_rgba(6,182,212,0.2)]">
+            <span>▼</span> [9] 다음 줄
+          </button>
+          <button type="button" onclick="nextSong()" class="console-btn h-10 rounded bg-[#16161d] hover:bg-[#1f1f29] border border-[#2b2b37] font-bold text-xs text-zinc-200 flex items-center justify-center gap-1.5">
+            [7] 다음 곡 <span class="text-zinc-400">▶</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- TIMER & CLOCK MODULE -->
+      <div class="console-module p-4 flex flex-col gap-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <span class="module-label">STAGE TIMER &amp; TIMECODE</span>
+          <div class="flex items-center gap-2">
+            <button type="button" onclick="toggleShowTimer()" id="btn-show-timer" class="console-btn h-8 px-3 rounded text-xs font-bold border">
+              모니터 표시: ON
+            </button>
+            <button type="button" onclick="toggleFullscreenTimer()" id="btn-fs-timer" class="console-btn h-8 px-3 rounded text-xs font-bold border">
+              전체화면 타이머: OFF
+            </button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-3 gap-2">
+          <button type="button" onclick="setTimerMode('CLOCK')" id="tmode-CLOCK" class="console-btn h-8 rounded text-xs font-bold border">
+            현재시각 (CLOCK)
+          </button>
+          <button type="button" onclick="setTimerMode('COUNTDOWN')" id="tmode-COUNTDOWN" class="console-btn h-8 rounded text-xs font-bold border">
+            카운트다운 (REM)
+          </button>
+          <button type="button" onclick="setTimerMode('ELAPSED')" id="tmode-ELAPSED" class="console-btn h-8 rounded text-xs font-bold border">
+            경과시간 (ELAPSED)
+          </button>
+        </div>
+
+        <div class="bg-[#08080a] border border-[#23232d] rounded px-4 py-2.5 flex flex-wrap items-center justify-between gap-3">
+          <div id="operator-timer-readout" class="mono text-3xl font-extrabold text-white tracking-wider">
+            00:00:00
+          </div>
+
+          <div class="flex items-center gap-2">
+            <div id="countdown-inputs" class="flex items-center gap-1.5 bg-[#121217] border border-[#262632] px-2 py-1 rounded">
+              <input type="number" id="input-cd-min" min="0" max="99" value="3" onchange="updateCountdownPreset()" class="w-11 bg-black border border-[#2e2e3b] rounded py-1 text-center mono text-xs font-bold text-white focus:border-cyan-500 outline-none" />
+              <span class="mono text-zinc-500 font-bold">:</span>
+              <input type="number" id="input-cd-sec" min="0" max="59" value="0" onchange="updateCountdownPreset()" class="w-11 bg-black border border-[#2e2e3b] rounded py-1 text-center mono text-xs font-bold text-white focus:border-cyan-500 outline-none" />
+            </div>
+            <button type="button" onclick="startOrPauseTimer()" id="btn-timer-start" class="console-btn h-9 px-4 rounded bg-emerald-500 hover:bg-emerald-400 text-black font-extrabold text-xs">
+              START
+            </button>
+            <button type="button" onclick="resetTimer()" class="console-btn h-9 px-3 rounded bg-[#181820] hover:bg-[#22222d] border border-[#2d2d3a] text-zinc-200 font-bold text-xs">
+              RESET
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- TYPOGRAPHY & COLOR FADERS MODULE -->
+      <div class="console-module p-4 flex flex-col gap-4">
+        <span class="module-label">TYPOGRAPHY &amp; COLOR PARAMETERS</span>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <div class="bg-[#131319] border border-[#22222c] rounded p-3 flex flex-col gap-2">
+            <div class="flex justify-between items-center text-xs">
+              <span class="text-zinc-400 font-semibold">가사 크기 (LYRIC)</span>
+              <span id="val-lyric-size" class="mono text-cyan-400 font-bold bg-black px-1.5 py-0.5 rounded border border-[#23232d]">88px</span>
+            </div>
+            <input type="range" id="slider-lyric-size" min="40" max="150" value="88" oninput="updateDisplaySettings()" />
+          </div>
+
+          <div class="bg-[#131319] border border-[#22222c] rounded p-3 flex flex-col gap-2">
+            <div class="flex justify-between items-center text-xs">
+              <span class="text-zinc-400 font-semibold">사람 이름 크기 (PART)</span>
+              <span id="val-part-size" class="mono text-cyan-400 font-bold bg-black px-1.5 py-0.5 rounded border border-[#23232d]">56px</span>
+            </div>
+            <input type="range" id="slider-part-size" min="24" max="130" value="56" oninput="updateDisplaySettings()" />
+          </div>
+
+          <div class="bg-[#131319] border border-[#22222c] rounded p-3 flex flex-col gap-2">
+            <div class="flex justify-between items-center text-xs">
+              <span class="text-zinc-400 font-semibold">다음 줄 미리보기</span>
+              <span id="val-next-lines" class="mono text-cyan-400 font-bold bg-black px-1.5 py-0.5 rounded border border-[#23232d]">2줄</span>
+            </div>
+            <input type="range" id="slider-next-lines" min="0" max="4" value="2" oninput="updateDisplaySettings()" />
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+          <div class="flex items-center justify-between bg-[#131319] border border-[#22222c] rounded px-3.5 py-2.5">
+            <span class="text-xs font-semibold text-zinc-300">사람 이름 볼드 (BOLD)</span>
+            <button type="button" onclick="togglePartBold()" id="btn-part-bold" class="console-btn h-8 px-3.5 rounded text-xs font-extrabold border">
+              BOLD: ON
+            </button>
+          </div>
+
+          <div class="flex items-center justify-between bg-[#131319] border border-[#22222c] rounded px-3.5 py-2.5 gap-2">
+            <span class="text-xs font-semibold text-zinc-300 shrink-0">가사 색상</span>
+            <div class="flex items-center gap-1.5">
+              <button type="button" onclick="setLyricColor('#FFFFFF')" data-lcolor="#FFFFFF" class="console-btn lyric-preset-btn h-8 px-2.5 rounded text-[11px] font-extrabold border" style="background:#0a0a0d; color:#FFFFFF;">
+                흰색
+              </button>
+              <button type="button" onclick="setLyricColor('#39FF14')" data-lcolor="#39FF14" class="console-btn lyric-preset-btn h-8 px-2.5 rounded text-[11px] font-extrabold border" style="background:#0a0a0d; color:#39FF14;">
+                형광그린
+              </button>
+              <button type="button" onclick="setLyricColor('#FFF01F')" data-lcolor="#FFF01F" class="console-btn lyric-preset-btn h-8 px-2.5 rounded text-[11px] font-extrabold border" style="background:#0a0a0d; color:#FFF01F;">
+                형광노랑
+              </button>
+              <button type="button" onclick="setLyricColor('#00E5FF')" data-lcolor="#00E5FF" class="console-btn lyric-preset-btn h-8 px-2.5 rounded text-[11px] font-extrabold border" style="background:#0a0a0d; color:#00E5FF;">
+                형광스카이
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- PART COLOR ASSIGNMENTS -->
+        <div class="bg-[#131319] border border-[#22222c] rounded p-3 flex flex-col gap-2.5">
+          <div class="flex items-center justify-between">
+            <span class="module-label">PART COLOR PATCH (사람 이름별 색상)</span>
+            <span class="text-[11px] text-zinc-500">[이름] 태그 자동 매핑</span>
+          </div>
+          <div id="part-colors-container" class="flex flex-wrap gap-2"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- RIGHT COLUMN: SETLIST & CUE SHEET EDITOR (5 COLS) -->
+    <div class="lg:col-span-5 flex flex-col gap-4">
+
+      <!-- SETLIST MODULE -->
+      <div class="console-module p-4 flex flex-col gap-3">
+        <div class="flex items-center justify-between">
+          <span class="module-label">SETLIST BANK (세트리스트)</span>
+          <button type="button" onclick="addNewSong()" class="console-btn h-8 px-3 rounded bg-emerald-500 hover:bg-emerald-400 text-black font-extrabold text-xs">
+            + 곡 추가
+          </button>
+        </div>
+        <div id="setlist-container" class="flex flex-col gap-1.5 max-h-44 overflow-y-auto pr-1"></div>
+      </div>
+
+      <!-- CUE SHEET & LYRICS EDITOR MODULE -->
+      <div class="console-module p-4 flex-1 flex flex-col gap-3">
+        <div class="flex items-center justify-between">
+          <span class="module-label">CUE SHEET &amp; LYRIC EDITOR</span>
+          <span class="text-[11px] text-zinc-500">줄 클릭 시 즉시 송출</span>
+        </div>
+
+        <div class="grid grid-cols-12 gap-2">
+          <input type="text" id="edit-song-title" oninput="updateCurrentSongMeta()" placeholder="곡 제목" class="col-span-7 h-9 bg-[#09090c] border border-[#2a2a36] rounded px-3 text-xs font-bold text-white focus:border-cyan-500 outline-none" />
+          <input type="text" id="edit-song-key" oninput="updateCurrentSongMeta()" placeholder="Key (G Maj)" class="col-span-3 h-9 bg-[#09090c] border border-[#2a2a36] rounded px-2.5 text-xs mono text-cyan-300 focus:border-cyan-500 outline-none" />
+          <input type="text" id="edit-song-bpm" oninput="updateCurrentSongMeta()" placeholder="BPM" class="col-span-2 h-9 bg-[#09090c] border border-[#2a2a36] rounded px-2.5 text-xs mono text-amber-300 focus:border-cyan-500 outline-none" />
+        </div>
+
+        <!-- Interactive Clickable Cue Lines -->
+        <div id="interactive-lines-list" class="bg-[#08080a] border border-[#23232d] rounded p-2 max-h-52 overflow-y-auto flex flex-col gap-1"></div>
+
+        <div class="flex items-center justify-between text-[11px] text-zinc-400 pt-1">
+          <span>입력 문법: <code class="text-cyan-400 bg-[#15151b] px-1.5 py-0.5 rounded">[이름] 가사</code> / <code class="text-amber-400 bg-[#15151b] px-1.5 py-0.5 rounded">--- [SECTION] ---</code></span>
+        </div>
+
+        <!-- Raw Textarea -->
+        <textarea id="edit-song-lyrics" oninput="updateCurrentSongLyrics()" rows="9" placeholder="[지훈] 첫 번째 가사&#10;[민수] 두 번째 가사" class="w-full flex-1 bg-[#09090c] border border-[#2a2a36] rounded p-3 text-xs font-medium text-zinc-100 leading-relaxed focus:border-cyan-500 outline-none resize-none mono"></textarea>
+      </div>
+
+    </div>
+  </main>
+
+  <!-- DISPLAY ROUTING MODAL (모니터 선택 팝업) -->
+  <div id="display-picker-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 backdrop-blur-sm p-4">
+    <div class="bg-[#0e0e13] border border-[#2d2d3b] rounded-lg max-w-2xl w-full shadow-[0_24px_64px_rgba(0,0,0,0.95)] overflow-hidden flex flex-col">
+      <!-- Modal Header -->
+      <div class="px-5 py-4 bg-[#14141b] border-b border-[#262632] flex items-center justify-between">
+        <div class="flex items-center gap-2.5">
+          <span class="w-2.5 h-2.5 rounded-full bg-cyan-400"></span>
+          <h2 class="font-extrabold text-sm text-white tracking-wide">STAGE OUTPUT DISPLAY ROUTING (송출 모니터 지정)</h2>
+        </div>
+        <button type="button" onclick="closeDisplayPickerModal()" class="w-7 h-7 rounded bg-[#1d1d26] hover:bg-zinc-700 text-zinc-400 hover:text-white font-bold text-xs flex items-center justify-center">✕</button>
+      </div>
+
+      <!-- Modal Body -->
+      <div class="p-5 flex flex-col gap-4">
+        <div class="flex flex-wrap items-center justify-between gap-2 bg-[#14141b] border border-[#242430] rounded px-3.5 py-2.5">
+          <span id="display-detect-status" class="text-xs text-zinc-300 font-medium">연결된 모니터를 검색하는 중...</span>
+          <div class="flex items-center gap-2">
+            <button type="button" onclick="identifyAllMonitors()" class="console-btn h-8 px-3 rounded bg-cyan-500/15 hover:bg-cyan-500/25 border border-cyan-500/50 text-cyan-300 font-extrabold text-xs">
+              모니터 번호 식별 (1, 2...)
+            </button>
+            <button type="button" onclick="refreshConnectedScreens()" class="console-btn h-8 px-3 rounded bg-[#1c1c24] hover:bg-[#252530] border border-[#2e2e3c] text-zinc-200 font-bold text-xs">
+              새로고침
+            </button>
+          </div>
+        </div>
+
+        <!-- Detected Monitor Cards Grid -->
+        <div id="detected-monitors-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-3 max-h-80 overflow-y-auto pr-1"></div>
+
+        <!-- Fallback / Manual Launch Bar -->
+        <div class="border-t border-[#23232d] pt-3 flex flex-wrap items-center justify-between gap-2 text-xs text-zinc-400">
+          <span>원하는 모니터를 클릭하면 해당 화면으로 즉시 이동하며 전체화면으로 열립니다.</span>
+          <button type="button" onclick="launchStageOnTarget(null)" class="console-btn h-8 px-3 rounded bg-[#1a1a22] hover:bg-[#242430] border border-[#2e2e3c] text-zinc-200 font-bold text-xs">
+            기본 새 창으로 열기
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- CURRENT CONSOLE SCREEN IDENTIFIER OVERLAY (1번 모니터 식별 카드) -->
+  <div id="local-identify-overlay" class="fixed inset-0 z-[100] hidden items-center justify-center pointer-events-none">
+    <div class="bg-[#00A8E8] border-4 border-white/80 shadow-[0_24px_80px_rgba(0,0,0,0.9)] px-16 py-10 rounded-lg flex flex-col items-center justify-center">
+      <div id="local-identify-number" class="font-black text-white leading-none tracking-tight" style="font-size: clamp(96px, 16vw, 220px);">1번</div>
+      <div id="local-identify-sub" class="mono font-bold text-white/90 text-sm mt-3">OPERATOR CONSOLE DISPLAY</div>
+    </div>
+  </div>
+
+  <script>
+    const PART_COLOR_PALETTE = [
+      '#39FF14', '#00E5FF', '#FFF01F', '#FF6B6B',
+      '#FB923C', '#F472B6', '#A3E635', '#38BDF8'
+    ];
+
+    const DEFAULT_SETLIST = [
+      {
+        id: 'song-1',
+        title: '01. 밤하늘의 별을 따라서 (Opening)',
+        key: 'G Major',
+        bpm: '124',
+        rawLyrics: `--- [INTRO / 8 BARS] ---
+[지훈] 어두운 무대 위로 조명이 켜지면
+[민수] 심장 소리마저 리듬이 되어가
+[서연] 우리가 기다려온 바로 이 순간
+[ALL] 다 같이 손을 들어 하늘을 향해 외쳐
+--- [CHORUS] ---
+[지훈] 빛나는 별빛 아래 멈추지 마
+[서연] 너와 나의 목소리가 하나 될 때까지
+[ALL] 끝없이 펼쳐진 이 밤을 노래해`
+      },
+      {
+        id: 'song-2',
+        title: '02. 새벽의 끝에서 (Ballad)',
+        key: 'Eb Maj',
+        bpm: '72',
+        rawLyrics: `--- [VERSE 1] ---
+[서연] 차가운 바람이 창가를 스칠 때
+[지훈] 아무 말 없이 너의 곁을 지켰어
+--- [CHORUS] ---
+[민수] 시간이 흘러도 변하지 않는 건
+[ALL] 너를 향한 나의 진심뿐이야`
+      }
+    ];
+
+    let state = {
+      setlist: JSON.parse(JSON.stringify(DEFAULT_SETLIST)),
+      currentSongIndex: 0,
+      currentLineIndex: 0,
+      cueMode: 'NORMAL',
+      mirror: false,
+      lyricFontSize: 88,
+      partFontSize: 56,
+      partBold: true,
+      lyricColor: '#FFFFFF',
+      nextLinesCount: 2,
+      partColors: {
+        '지훈': '#39FF14',
+        '민수': '#00E5FF',
+        '서연': '#FFF01F',
+        'ALL': '#FF6B6B'
+      },
+      showTimerOnMonitor: true,
+      fullscreenTimer: false,
+      timerMode: 'CLOCK',
+      timerRunning: false,
+      countdownPresetSec: 180,
+      timerRemainingSec: 180,
+      timerEndTimestamp: null,
+      timerElapsedBaseSec: 0,
+      timerElapsedStartTimestamp: null
+    };
+
+    try {
+      const saved = localStorage.getItem('STAGE_PROMPTER_STATE_V2');
+      if (saved) {
+        const parsed = JSON.parse(saved);
+        state = { ...state, ...parsed };
+        state.timerRunning = false;
+        state.timerEndTimestamp = null;
+        state.timerElapsedStartTimestamp = null;
+      }
+    } catch (e) {}
+
+    // =========================================================================
+    // MULTI-MONITOR DETECTION, ROUTING & IDENTIFICATION
+    // =========================================================================
+    let cachedScreensList = [];
+    let identifyTimerHandle = null;
+    let identifyPopupRefs = [];
+
+    async function getConnectedScreensInfo() {
+      // Try Multi-Screen Window Placement API (Chrome / Edge)
+      if ('getScreenDetails' in window) {
+        try {
+          const screenDetails = await window.getScreenDetails();
+          const screens = screenDetails.screens || [];
+          const currentScreen = screenDetails.currentScreen;
+          cachedScreensList = screens.map((s, idx) => ({
+            index: idx + 1,
+            label: s.label || `디스플레이 ${idx + 1}`,
+            left: s.availLeft !== undefined ? s.availLeft : s.left,
+            top: s.availTop !== undefined ? s.availTop : s.top,
+            width: s.availWidth || s.width,
+            height: s.availHeight || s.height,
+            rawWidth: s.width,
+            rawHeight: s.height,
+            isPrimary: Boolean(s.isPrimary),
+            isCurrent: currentScreen ? (s === currentScreen || (s.left === currentScreen.left && s.top === currentScreen.top)) : (idx === 0)
+          }));
+          return { supported: true, screens: cachedScreensList };
+        } catch (err) {
+          // Permission denied or file:// restriction fallback
+          const fallback = [{
+            index: 1,
+            label: '기본 디스플레이 (권한 필요)',
+            left: window.screen.availLeft || 0,
+            top: window.screen.availTop || 0,
+            width: window.screen.availWidth || window.screen.width,
+            height: window.screen.availHeight || window.screen.height,
+            rawWidth: window.screen.width,
+            rawHeight: window.screen.height,
+            isPrimary: true,
+            isCurrent: true
+          }];
+          cachedScreensList = fallback;
+          return { supported: false, error: err.message, screens: fallback };
+        }
+      }
+
+      const fallback = [{
+        index: 1,
+        label: '기본 디스플레이',
+        left: window.screen.availLeft || 0,
+        top: window.screen.availTop || 0,
+        width: window.screen.availWidth || window.screen.width,
+        height: window.screen.availHeight || window.screen.height,
+        rawWidth: window.screen.width,
+        rawHeight: window.screen.height,
+        isPrimary: true,
+        isCurrent: true
+      }];
+      cachedScreensList = fallback;
+      return { supported: false, error: '이 브라우저는 다중 모니터 API를 지원하지 않습니다.', screens: fallback };
+    }
+
+    async function openDisplayPickerModal() {
+      const modal = document.getElementById('display-picker-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      await refreshConnectedScreens();
+    }
+
+    function closeDisplayPickerModal() {
+      const modal = document.getElementById('display-picker-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    async function refreshConnectedScreens() {
+      const statusEl = document.getElementById('display-detect-status');
+      const gridEl = document.getElementById('detected-monitors-grid');
+      statusEl.textContent = '연결된 모니터 정보를 불러오는 중...';
+      gridEl.innerHTML = '';
+
+      const res = await getConnectedScreensInfo();
+      if (res.supported) {
+        statusEl.innerHTML = `총 <b class="text-cyan-400">${res.screens.length}대</b>의 모니터가 감지되었습니다. 송출할 모니터를 선택하세요.`;
+      } else {
+        statusEl.innerHTML = `<span class="text-amber-400">다중 모니터 권한이 제한됨</span> (브라우저 주소창 좌측 권한에서 '창 관리'를 허용하거나 로컬 서버로 실행하세요)`;
+      }
+
+      gridEl.innerHTML = res.screens.map((scr, idx) => {
+        const badgePrimary = scr.isPrimary
+          ? `<span class="mono text-[10px] px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300 border border-emerald-500/40">주 모니터</span>`
+          : `<span class="mono text-[10px] px-1.5 py-0.5 rounded bg-cyan-500/20 text-cyan-300 border border-cyan-500/40">확장 모니터</span>`;
+        const badgeCurrent = scr.isCurrent
+          ? `<span class="mono text-[10px] px-1.5 py-0.5 rounded bg-zinc-800 text-zinc-300 border border-zinc-700">현재 콘솔 창</span>`
+          : '';
+
+        return `
+          <button type="button" onclick="launchStageOnTarget(${idx})" class="console-btn text-left bg-[#14141c] hover:bg-[#1b1b26] border-2 border-[#2a2a38] hover:border-cyan-400 rounded-lg p-4 flex flex-col gap-3 group">
+            <div class="flex items-center justify-between w-full">
+              <div class="flex items-center gap-2.5">
+                <span class="w-9 h-9 rounded bg-cyan-500 text-black font-black text-lg flex items-center justify-center mono group-hover:scale-105 transition-transform">
+                  ${scr.index}
+                </span>
+                <div>
+                  <div class="font-extrabold text-sm text-white">${scr.index}번 모니터</div>
+                  <div class="text-[11px] text-zinc-400 truncate max-w-[160px]">${escapeHTML(scr.label)}</div>
+                </div>
+              </div>
+              <div class="flex flex-col items-end gap-1">
+                ${badgePrimary}
+                ${badgeCurrent}
+              </div>
+            </div>
+
+            <div class="w-full bg-[#09090d] border border-[#22222d] rounded px-3 py-2 flex items-center justify-between mono text-[11px] text-zinc-400">
+              <span>해상도: <b class="text-zinc-200">${scr.rawWidth}×${scr.rawHeight}</b></span>
+              <span>좌표: (${scr.left}, ${scr.top})</span>
+            </div>
+
+            <div class="w-full py-1.5 rounded bg-cyan-500/10 group-hover:bg-cyan-500 text-cyan-300 group-hover:text-black font-extrabold text-xs text-center transition-colors">
+              이 모니터로 무대 화면 송출 ▶
+            </div>
+          </button>
+        `;
+      }).join('');
+    }
+
+    async function identifyAllMonitors() {
+      // Clear any previous identify overlays/popups
+      clearIdentifyPopups();
+
+      const res = await getConnectedScreensInfo();
+      const screens = res.screens;
+
+      // Show local overlay on current console screen with its detected screen number
+      const currentScr = screens.find(s => s.isCurrent) || screens[0];
+      const localOverlay = document.getElementById('local-identify-overlay');
+      const localNumEl = document.getElementById('local-identify-number');
+      const localSubEl = document.getElementById('local-identify-sub');
+
+      if (localOverlay && localNumEl) {
+        localNumEl.textContent = `${currentScr.index}번`;
+        localSubEl.textContent = `${currentScr.label} (${currentScr.rawWidth}×${currentScr.rawHeight})`;
+        localOverlay.classList.remove('hidden');
+        localOverlay.classList.add('flex');
+      }
+
+      // Open centered big number popup on every other connected monitor
+      screens.forEach((scr) => {
+        if (scr === currentScr) return;
+        const boxW = 480;
+        const boxH = 300;
+        const targetX = Math.round(scr.left + (scr.width - boxW) / 2);
+        const targetY = Math.round(scr.top + (scr.height - boxH) / 2);
+
+        const idWin = window.open(
+          '',
+          `IdentifyMonitor_${scr.index}`,
+          `left=${targetX},top=${targetY},width=${boxW},height=${boxH},menubar=no,toolbar=no,location=no,status=no`
+        );
+
+        if (idWin) {
+          try {
+            idWin.moveTo(targetX, targetY);
+            idWin.resizeTo(boxW, boxH);
+          } catch (e) {}
+
+          const d = idWin.document;
+          d.open();
+          d.write(`<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <title>${scr.index}번 모니터</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@900&family=JetBrains+Mono:wght@700&display=swap');
+    html, body {
+      margin: 0; padding: 0; width: 100%; height: 100%;
+      background: #00A8E8; color: #FFFFFF;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      font-family: 'Noto Sans KR', sans-serif; overflow: hidden; cursor: pointer;
+    }
+    .num { font-size: 135px; font-weight: 900; line-height: 1; letter-spacing: -0.02em; }
+    .sub { font-family: 'JetBrains Mono', monospace; font-size: 14px; font-weight: 700; margin-top: 12px; opacity: 0.9; }
+  </style>
+</head>
+<body onclick="window.close()">
+  <div class="num">${scr.index}번</div>
+  <div class="sub">${escapeHTML(scr.label)} (${scr.rawWidth}×${scr.rawHeight})</div>
+</body>
+</html>`);
+          d.close();
+          identifyPopupRefs.push(idWin);
+        }
+      });
+
+      identifyTimerHandle = setTimeout(() => {
+        clearIdentifyPopups();
+      }, 3500);
+    }
+
+    function clearIdentifyPopups() {
+      if (identifyTimerHandle) {
+        clearTimeout(identifyTimerHandle);
+        identifyTimerHandle = null;
+      }
+      const localOverlay = document.getElementById('local-identify-overlay');
+      if (localOverlay) {
+        localOverlay.classList.add('hidden');
+        localOverlay.classList.remove('flex');
+      }
+      identifyPopupRefs.forEach((w) => {
+        try {
+          if (w && !w.closed) w.close();
+        } catch (e) {}
+      });
+      identifyPopupRefs = [];
+    }
+
+    // =========================================================================
+    // TIMER & FORMATTING HELPERS
+    // =========================================================================
+    function pad2(n) {
+      return String(Math.max(0, Math.floor(n))).padStart(2, '0');
+    }
+
+    function formatMMSS(totalSeconds) {
+      const safeSec = Math.max(0, Math.floor(Number(totalSeconds) || 0));
+      const mins = Math.floor(safeSec / 60);
+      const secs = safeSec % 60;
+      return `${pad2(mins)}:${pad2(secs)}`;
+    }
+
+    function formatClockHHMMSS(nowMs) {
+      const d = new Date(nowMs);
+      return `${pad2(d.getHours())}:${pad2(d.getMinutes())}:${pad2(d.getSeconds())}`;
+    }
+
+    function computeTimerDisplay(st, nowMs = Date.now()) {
+      if (st.timerMode === 'CLOCK') {
+        return { text: formatClockHHMMSS(nowMs), label: 'TIME', colorHex: '#FFFFFF', isEightChars: true };
+      }
+      if (st.timerMode === 'COUNTDOWN') {
+        let remSec = Number(st.timerRemainingSec) || 0;
+        if (st.timerRunning && st.timerEndTimestamp) {
+          const diffMs = Number(st.timerEndTimestamp) - nowMs;
+          remSec = diffMs > 0 ? Math.ceil(diffMs / 1000) : 0;
+        }
+        let colorHex = '#FFFFFF';
+        if (remSec === 0) colorHex = '#CC0000';
+        else if (remSec <= 10) colorHex = '#F59E0B';
+        return { text: formatMMSS(remSec), label: 'REM', colorHex, isEightChars: false };
+      }
+      let elapsedSec = Number(st.timerElapsedBaseSec) || 0;
+      if (st.timerRunning && st.timerElapsedStartTimestamp) {
+        const diffMs = Math.max(0, nowMs - Number(st.timerElapsedStartTimestamp));
+        elapsedSec += Math.floor(diffMs / 1000);
+      }
+      return { text: formatMMSS(elapsedSec), label: 'ELAPSED', colorHex: '#FFFFFF', isEightChars: false };
+    }
+
+    function parseLyrics(rawText) {
+      const lines = (rawText || '').split('\n');
+      const result = [];
+      lines.forEach((raw) => {
+        const trimmed = raw.trim();
+        if (!trimmed) return;
+        const secMatch = trimmed.match(/^-{2,}\s*(.+?)\s*-{2,}$/);
+        if (secMatch) { result.push({ type: 'SECTION', part: '', text: secMatch[1] }); return; }
+        const bracketMatch = trimmed.match(/^\[([^\]]+)\]\s*(.*)$/);
+        if (bracketMatch) { result.push({ type: 'LYRIC', part: bracketMatch[1].trim(), text: bracketMatch[2].trim() }); return; }
+        const colonMatch = trimmed.match(/^([가-힣a-zA-Z0-9_]{1,12})\s*:\s*(.+)$/);
+        if (colonMatch) { result.push({ type: 'LYRIC', part: colonMatch[1].trim(), text: colonMatch[2].trim() }); return; }
+        result.push({ type: 'LYRIC', part: '', text: trimmed });
+      });
+      return result.length > 0 ? result : [{ type: 'LYRIC', part: '', text: '(가사를 입력하세요)' }];
+    }
+
+    function autoAssignPartColors(parsedLines) {
+      let changed = false;
+      const existingKeys = Object.keys(state.partColors);
+      parsedLines.forEach((item) => {
+        if (item.part && !state.partColors[item.part]) {
+          const color = PART_COLOR_PALETTE[existingKeys.length % PART_COLOR_PALETTE.length];
+          state.partColors[item.part] = color;
+          existingKeys.push(item.part);
+          changed = true;
+        }
+      });
+      if (changed) renderPartColorsPanel();
+    }
+
+    function escapeHTML(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function buildStageHTML(st, isExternalWindow = false) {
+      const song = st.setlist[st.currentSongIndex] || { title: 'NO SONG', key: '', bpm: '', rawLyrics: '' };
+      const lines = parseLyrics(song.rawLyrics);
+      const safeLineIdx = Math.min(Math.max(0, st.currentLineIndex), lines.length - 1);
+      const timerInfo = computeTimerDisplay(st, Date.now());
+      const mirrorClass = st.mirror ? 'mirror-x' : '';
+
+      if (st.cueMode === 'STOP') {
+        return `
+          <div class="w-full h-full bg-[#000000] flex items-center justify-center ${mirrorClass}">
+            <div class="huge-stop-text font-black tracking-widest select-none" style="color: #CC0000;">STOP</div>
+          </div>
+        `;
+      }
+
+      if (st.cueMode === 'BLACKOUT') {
+        return `<div class="w-full h-full bg-[#000000]"></div>`;
+      }
+
+      if (st.cueMode === 'TALK') {
+        return `
+          <div class="w-full h-full bg-[#000000] flex flex-col justify-between p-[3cqw] ${mirrorClass}">
+            <div class="grid grid-cols-[1fr_auto_1fr] items-center border-b border-zinc-800 pb-[1.2cqw]">
+              <div></div>
+              <div class="text-center font-extrabold text-zinc-200" style="font-size: clamp(14px, 2cqw, 36px);">${escapeHTML(song.title)}</div>
+              <div class="text-right mono font-bold" style="font-size: clamp(14px, 2cqw, 34px); color: ${timerInfo.colorHex};">${st.showTimerOnMonitor ? timerInfo.text : ''}</div>
+            </div>
+            <div class="flex-1 flex flex-col items-center justify-center gap-[1.5cqw]">
+              <div class="huge-cue-text font-black text-amber-400 tracking-wider">TALK / MC</div>
+              <div class="text-zinc-400 font-bold" style="font-size: clamp(16px, 2.6cqw, 48px);">멘트 진행 중</div>
+            </div>
+            <div class="h-[1cqw]"></div>
+          </div>
+        `;
+      }
+
+      if (st.cueMode === 'STANDBY') {
+        return `
+          <div class="w-full h-full bg-[#000000] flex flex-col justify-between p-[3cqw] ${mirrorClass}">
+            <div class="grid grid-cols-[1fr_auto_1fr] items-center border-b border-zinc-800 pb-[1.2cqw]">
+              <div></div>
+              <div class="text-center font-extrabold text-zinc-200" style="font-size: clamp(14px, 2cqw, 36px);">${escapeHTML(song.title)}</div>
+              <div class="text-right mono font-bold" style="font-size: clamp(14px, 2cqw, 34px); color: ${timerInfo.colorHex};">${st.showTimerOnMonitor ? timerInfo.text : ''}</div>
+            </div>
+            <div class="flex-1 flex flex-col items-center justify-center gap-[1.5cqw]">
+              <div class="huge-cue-text font-black text-cyan-400 tracking-wider">STANDBY</div>
+              <div class="text-zinc-300 font-bold" style="font-size: clamp(16px, 2.6cqw, 48px);">다음 곡 준비 대기</div>
+            </div>
+            <div class="h-[1cqw]"></div>
+          </div>
+        `;
+      }
+
+      if (st.fullscreenTimer) {
+        const sizeClass = timerInfo.isEightChars ? 'huge-time-8' : 'huge-time-6';
+        return `
+          <div class="w-full h-full bg-[#000000] flex flex-col justify-between p-[3cqw] ${mirrorClass}">
+            <div class="grid grid-cols-[1fr_auto_1fr] items-center border-b border-zinc-800 pb-[1.2cqw]">
+              <div></div>
+              <div class="text-center font-extrabold text-zinc-100" style="font-size: clamp(14px, 2.1cqw, 38px);">${escapeHTML(song.title)}</div>
+              <div class="text-right mono font-bold text-zinc-500" style="font-size: clamp(11px, 1.4cqw, 24px);">${timerInfo.label}</div>
+            </div>
+            <div class="flex-1 flex items-center justify-center">
+              <div class="mono font-extrabold ${sizeClass}" style="color: ${timerInfo.colorHex};">${timerInfo.text}</div>
+            </div>
+            <div class="h-[0.5cqw]"></div>
+          </div>
+        `;
+      }
+
+      const scaleFactor = isExternalWindow ? 1 : 0.46;
+      const activeLyricPx = Math.round(st.lyricFontSize * scaleFactor);
+      const activePartPx = Math.round(st.partFontSize * scaleFactor);
+      const nextLyricPx = Math.round(activeLyricPx * 0.62);
+      const nextPartPx = Math.round(activePartPx * 0.65);
+      const partWeight = st.partBold ? '900' : '400';
+
+      const currentItem = lines[safeLineIdx];
+      const upcomingItems = lines.slice(safeLineIdx + 1, safeLineIdx + 1 + st.nextLinesCount);
+
+      const metaBadges = [
+        song.key ? `<span class="text-cyan-400">[${escapeHTML(song.key)}]</span>` : '',
+        song.bpm ? `<span class="text-amber-400">${escapeHTML(song.bpm)} BPM</span>` : ''
+      ].filter(Boolean).join(' ');
+
+      const renderActiveRow = (item) => {
+        if (item.type === 'SECTION') {
+          return `
+            <div class="w-full text-center py-[1cqw]">
+              <span class="mono font-extrabold tracking-widest text-amber-400" style="font-size: ${Math.round(activeLyricPx * 0.65)}px;">
+                — ${escapeHTML(item.text)} —
+              </span>
+            </div>
+          `;
+        }
+        const pColor = item.part ? (state.partColors[item.part] || '#39FF14') : '#FFFFFF';
+        return `
+          <div class="flex items-baseline gap-[2cqw] w-full">
+            ${item.part ? `<span class="shrink-0 leading-tight" style="color: ${pColor}; font-size: ${activePartPx}px; font-weight: ${partWeight};">${escapeHTML(item.part)}</span>` : ''}
+            <span class="font-black leading-snug break-keep" style="color: ${st.lyricColor}; font-size: ${activeLyricPx}px;">${escapeHTML(item.text)}</span>
+          </div>
+        `;
+      };
+
+      const renderUpcomingRow = (item) => {
+        if (item.type === 'SECTION') {
+          return `
+            <div class="w-full opacity-50">
+              <span class="mono font-bold text-amber-400" style="font-size: ${Math.round(nextLyricPx * 0.7)}px;">— ${escapeHTML(item.text)} —</span>
+            </div>
+          `;
+        }
+        const pColor = item.part ? (state.partColors[item.part] || '#39FF14') : '#A1A1AA';
+        return `
+          <div class="flex items-baseline gap-[1.8cqw] w-full opacity-45">
+            ${item.part ? `<span class="shrink-0 leading-tight" style="color: ${pColor}; font-size: ${nextPartPx}px; font-weight: ${partWeight};">${escapeHTML(item.part)}</span>` : ''}
+            <span class="font-bold leading-snug text-zinc-200 break-keep" style="font-size: ${nextLyricPx}px;">${escapeHTML(item.text)}</span>
+          </div>
+        `;
+      };
+
+      const progressPct = lines.length > 1 ? Math.round(((safeLineIdx + 1) / lines.length) * 100) : 100;
+
+      return `
+        <div class="w-full h-full bg-[#000000] flex flex-col justify-between p-[2.8cqw] ${mirrorClass}">
+          <div class="grid grid-cols-[1fr_auto_1fr] items-center border-b border-zinc-800/90 pb-[1.2cqw] gap-2">
+            <div class="mono font-bold text-zinc-500" style="font-size: clamp(11px, 1.4cqw, 24px);">
+              #${st.currentSongIndex + 1}/${st.setlist.length}
+            </div>
+            <div class="text-center flex items-center justify-center gap-[1cqw] flex-wrap">
+              <span class="font-extrabold text-white" style="font-size: clamp(14px, 2.1cqw, 38px);">${escapeHTML(song.title)}</span>
+              <span class="mono font-bold" style="font-size: clamp(11px, 1.5cqw, 26px);">${metaBadges}</span>
+            </div>
+            <div class="text-right mono font-extrabold" style="font-size: clamp(13px, 2cqw, 36px); color: ${timerInfo.colorHex};">
+              ${st.showTimerOnMonitor ? timerInfo.text : ''}
+            </div>
+          </div>
+
+          <div class="flex-1 flex flex-col justify-center gap-[2.4cqw] px-[1.5cqw] overflow-hidden">
+            ${renderActiveRow(currentItem)}
+            ${upcomingItems.length > 0 ? `<div class="flex flex-col gap-[1.4cqw] pt-[0.8cqw]">${upcomingItems.map(renderUpcomingRow).join('')}</div>` : ''}
+          </div>
+
+          <div class="w-full h-[4px] bg-zinc-900 rounded-full overflow-hidden">
+            <div class="h-full bg-cyan-500 transition-all duration-150" style="width: ${progressPct}%;"></div>
+          </div>
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // EXTERNAL STAGE WINDOW LAUNCH & SYNC
+    // =========================================================================
+    let stageWindowRef = null;
+    const syncChannel = ('BroadcastChannel' in window)
+      ? new BroadcastChannel('STAGE_PROMPTER_SYNC_CHANNEL')
+      : null;
+
+    function broadcastState() {
+      try {
+        localStorage.setItem('STAGE_PROMPTER_STATE_V2', JSON.stringify(state));
+      } catch (e) {}
+
+      if (syncChannel) {
+        syncChannel.postMessage({ type: 'SYNC_STATE', state });
+      }
+      if (stageWindowRef && !stageWindowRef.closed) {
+        stageWindowRef.postMessage({ type: 'SYNC_STATE', state }, '*');
+      }
+    }
+
+    function launchStageOnTarget(screenIdx) {
+      closeDisplayPickerModal();
+      clearIdentifyPopups();
+
+      const targetScr = (screenIdx !== null && cachedScreensList[screenIdx]) ? cachedScreensList[screenIdx] : null;
+      const outBadge = document.getElementById('active-output-monitor-badge');
+
+      // If already open, move it to the chosen screen and focus
+      if (stageWindowRef && !stageWindowRef.closed) {
+        if (targetScr) {
+          try {
+            stageWindowRef.moveTo(targetScr.left, targetScr.top);
+            stageWindowRef.resizeTo(targetScr.width, targetScr.height);
+            stageWindowRef.postMessage({ type: 'ENTER_FULLSCREEN' }, '*');
+          } catch (e) {}
+          if (outBadge) {
+            outBadge.textContent = `OUT: ${targetScr.index}번 모니터`;
+            outBadge.className = 'mono text-[11px] font-bold px-2 py-0.5 rounded bg-cyan-500/15 text-cyan-300 border border-cyan-500/40';
+          }
+        }
+        stageWindowRef.focus();
+        broadcastState();
+        return;
+      }
+
+      const features = targetScr
+        ? `left=${targetScr.left},top=${targetScr.top},width=${targetScr.width},height=${targetScr.height},menubar=no,toolbar=no,location=no,status=no`
+        : 'width=1280,height=720,menubar=no,toolbar=no,location=no,status=no';
+
+      const popup = window.open('', 'StagePrompterOutput', features);
+      if (!popup) {
+        alert('팝업이 차단되었습니다. 브라우저 주소창 우측에서 팝업을 허용해 주세요.');
+        return;
+      }
+
+      stageWindowRef = popup;
+      if (targetScr) {
+        try {
+          popup.moveTo(targetScr.left, targetScr.top);
+          popup.resizeTo(targetScr.width, targetScr.height);
+        } catch (e) {}
+        if (outBadge) {
+          outBadge.textContent = `OUT: ${targetScr.index}번 모니터`;
+          outBadge.className = 'mono text-[11px] font-bold px-2 py-0.5 rounded bg-cyan-500/15 text-cyan-300 border border-cyan-500/40';
+        }
+      } else if (outBadge) {
+        outBadge.textContent = 'OUT: 새 창 연결됨';
+        outBadge.className = 'mono text-[11px] font-bold px-2 py-0.5 rounded bg-cyan-500/15 text-cyan-300 border border-cyan-500/40';
+      }
+
+      const doc = popup.document;
+      doc.open();
+      doc.write(`<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <title>STAGE OUTPUT — LIVE MONITOR</title>
+  <script src="https://cdn.tailwindcss.com"><\/script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700;800&family=Noto+Sans+KR:wght@400;500;700;900&display=swap');
+    * { box-sizing: border-box; user-select: none; }
+    html, body {
+      margin: 0; padding: 0; width: 100vw; height: 100vh;
+      background: #000000; color: #ffffff; overflow: hidden;
+      font-family: 'Noto Sans KR', sans-serif;
+    }
+    .mono { font-family: 'JetBrains Mono', monospace; font-variant-numeric: tabular-nums; }
+    .stage-container { container-type: inline-size; width: 100vw; height: 100vh; background: #000000; }
+    .mirror-x { transform: scaleX(-1); }
+    .huge-time-6 { font-size: clamp(64px, 21cqw, 480px); line-height: 1; letter-spacing: -0.03em; }
+    .huge-time-8 { font-size: clamp(48px, 15.5cqw, 360px); line-height: 1; letter-spacing: -0.03em; }
+    .huge-stop-text { font-size: clamp(80px, 23cqw, 540px); line-height: 1; letter-spacing: 0.04em; }
+    .huge-cue-text { font-size: clamp(56px, 13cqw, 300px); line-height: 1.05; }
+  </style>
+</head>
+<body ondblclick="toggleStageFullscreen()">
+  <div id="external-stage-root" class="stage-container"></div>
+  <script>
+    let remoteState = null;
+
+    function toggleStageFullscreen() {
+      if (!document.fullscreenElement) {
+        document.documentElement.requestFullscreen().catch(() => {});
+      } else {
+        document.exitFullscreen().catch(() => {});
+      }
+    }
+
+    function pad2(n) { return String(Math.max(0, Math.floor(n))).padStart(2, '0'); }
+    function formatMMSS(sec) {
+      const s = Math.max(0, Math.floor(Number(sec) || 0));
+      return pad2(Math.floor(s / 60)) + ':' + pad2(s % 60);
+    }
+    function formatClockHHMMSS(ms) {
+      const d = new Date(ms);
+      return pad2(d.getHours()) + ':' + pad2(d.getMinutes()) + ':' + pad2(d.getSeconds());
+    }
+    function escapeHTML(str) {
+      return String(str || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+    }
+
+    function computeTimerDisplay(st, nowMs) {
+      if (st.timerMode === 'CLOCK') {
+        return { text: formatClockHHMMSS(nowMs), label: 'TIME', colorHex: '#FFFFFF', isEightChars: true };
+      }
+      if (st.timerMode === 'COUNTDOWN') {
+        let remSec = Number(st.timerRemainingSec) || 0;
+        if (st.timerRunning && st.timerEndTimestamp) {
+          const diffMs = Number(st.timerEndTimestamp) - nowMs;
+          remSec = diffMs > 0 ? Math.ceil(diffMs / 1000) : 0;
+        }
+        let colorHex = '#FFFFFF';
+        if (remSec === 0) colorHex = '#CC0000';
+        else if (remSec <= 10) colorHex = '#F59E0B';
+        return { text: formatMMSS(remSec), label: 'REM', colorHex, isEightChars: false };
+      }
+      let elapsedSec = Number(st.timerElapsedBaseSec) || 0;
+      if (st.timerRunning && st.timerElapsedStartTimestamp) {
+        elapsedSec += Math.floor(Math.max(0, nowMs - Number(st.timerElapsedStartTimestamp)) / 1000);
+      }
+      return { text: formatMMSS(elapsedSec), label: 'ELAPSED', colorHex: '#FFFFFF', isEightChars: false };
+    }
+
+    function parseLyrics(rawText) {
+      const lines = (rawText || '').split('\\n');
+      const result = [];
+      lines.forEach((raw) => {
+        const trimmed = raw.trim();
+        if (!trimmed) return;
+        const secMatch = trimmed.match(/^-{2,}\\s*(.+?)\\s*-{2,}$/);
+        if (secMatch) { result.push({ type: 'SECTION', part: '', text: secMatch[1] }); return; }
+        const bracketMatch = trimmed.match(/^\\[([^\\]]+)\\]\\s*(.*)$/);
+        if (bracketMatch) { result.push({ type: 'LYRIC', part: bracketMatch[1].trim(), text: bracketMatch[2].trim() }); return; }
+        const colonMatch = trimmed.match(/^([가-힣a-zA-Z0-9_]{1,12})\\s*:\\s*(.+)$/);
+        if (colonMatch) { result.push({ type: 'LYRIC', part: colonMatch[1].trim(), text: colonMatch[2].trim() }); return; }
+        result.push({ type: 'LYRIC', part: '', text: trimmed });
+      });
+      return result.length > 0 ? result : [{ type: 'LYRIC', part: '', text: '' }];
+    }
+
+    function renderExternal() {
+      if (!remoteState) return;
+      const st = remoteState;
+      const root = document.getElementById('external-stage-root');
+      const song = st.setlist[st.currentSongIndex] || { title: '', key: '', bpm: '', rawLyrics: '' };
+      const lines = parseLyrics(song.rawLyrics);
+      const safeLineIdx = Math.min(Math.max(0, st.currentLineIndex), lines.length - 1);
+      const timerInfo = computeTimerDisplay(st, Date.now());
+      const mirrorClass = st.mirror ? 'mirror-x' : '';
+
+      if (st.cueMode === 'STOP') {
+        root.innerHTML = '<div class="w-full h-full bg-[#000000] flex items-center justify-center ' + mirrorClass + '"><div class="huge-stop-text font-black tracking-widest" style="color:#CC0000;">STOP</div></div>';
+        return;
+      }
+      if (st.cueMode === 'BLACKOUT') {
+        root.innerHTML = '<div class="w-full h-full bg-[#000000]"></div>';
+        return;
+      }
+      if (st.cueMode === 'TALK') {
+        root.innerHTML = '<div class="w-full h-full bg-[#000000] flex flex-col justify-between p-[3cqw] ' + mirrorClass + '">' +
+          '<div class="grid grid-cols-[1fr_auto_1fr] items-center border-b border-zinc-800 pb-[1.2cqw]">' +
+            '<div></div>' +
+            '<div class="text-center font-extrabold text-zinc-200" style="font-size: clamp(18px, 2cqw, 40px);">' + escapeHTML(song.title) + '</div>' +
+            '<div class="text-right mono font-bold" style="font-size: clamp(18px, 2cqw, 38px); color:' + timerInfo.colorHex + ';">' + (st.showTimerOnMonitor ? timerInfo.text : '') + '</div>' +
+          '</div>' +
+          '<div class="flex-1 flex flex-col items-center justify-center gap-[1.5cqw]">' +
+            '<div class="huge-cue-text font-black text-amber-400 tracking-wider">TALK / MC</div>' +
+            '<div class="text-zinc-400 font-bold" style="font-size: clamp(20px, 2.6cqw, 52px);">멘트 진행 중</div>' +
+          '</div><div class="h-[1cqw]"></div></div>';
+        return;
+      }
+      if (st.cueMode === 'STANDBY') {
+        root.innerHTML = '<div class="w-full h-full bg-[#000000] flex flex-col justify-between p-[3cqw] ' + mirrorClass + '">' +
+          '<div class="grid grid-cols-[1fr_auto_1fr] items-center border-b border-zinc-800 pb-[1.2cqw]">' +
+            '<div></div>' +
+            '<div class="text-center font-extrabold text-zinc-200" style="font-size: clamp(18px, 2cqw, 40px);">' + escapeHTML(song.title) + '</div>' +
+            '<div class="text-right mono font-bold" style="font-size: clamp(18px, 2cqw, 38px); color:' + timerInfo.colorHex + ';">' + (st.showTimerOnMonitor ? timerInfo.text : '') + '</div>' +
+          '</div>' +
+          '<div class="flex-1 flex flex-col items-center justify-center gap-[1.5cqw]">' +
+            '<div class="huge-cue-text font-black text-cyan-400 tracking-wider">STANDBY</div>' +
+            '<div class="text-zinc-300 font-bold" style="font-size: clamp(20px, 2.6cqw, 52px);">다음 곡 준비 대기</div>' +
+          '</div><div class="h-[1cqw]"></div></div>';
+        return;
+      }
+      if (st.fullscreenTimer) {
+        const sizeClass = timerInfo.isEightChars ? 'huge-time-8' : 'huge-time-6';
+        root.innerHTML = '<div class="w-full h-full bg-[#000000] flex flex-col justify-between p-[3cqw] ' + mirrorClass + '">' +
+          '<div class="grid grid-cols-[1fr_auto_1fr] items-center border-b border-zinc-800 pb-[1.2cqw]">' +
+            '<div></div>' +
+            '<div class="text-center font-extrabold text-zinc-100" style="font-size: clamp(18px, 2.1cqw, 42px);">' + escapeHTML(song.title) + '</div>' +
+            '<div class="text-right mono font-bold text-zinc-500" style="font-size: clamp(14px, 1.4cqw, 26px);">' + timerInfo.label + '</div>' +
+          '</div>' +
+          '<div class="flex-1 flex items-center justify-center">' +
+            '<div class="mono font-extrabold ' + sizeClass + '" style="color:' + timerInfo.colorHex + ';">' + timerInfo.text + '</div>' +
+          '</div><div class="h-[0.5cqw]"></div></div>';
+        return;
+      }
+
+      const activeLyricPx = st.lyricFontSize;
+      const activePartPx = st.partFontSize;
+      const nextLyricPx = Math.round(activeLyricPx * 0.62);
+      const nextPartPx = Math.round(activePartPx * 0.65);
+      const partWeight = st.partBold ? '900' : '400';
+
+      const currentItem = lines[safeLineIdx];
+      const upcomingItems = lines.slice(safeLineIdx + 1, safeLineIdx + 1 + st.nextLinesCount);
+
+      const metaBadges = [
+        song.key ? '<span class="text-cyan-400">[' + escapeHTML(song.key) + ']</span>' : '',
+        song.bpm ? '<span class="text-amber-400">' + escapeHTML(song.bpm) + ' BPM</span>' : ''
+      ].filter(Boolean).join(' ');
+
+      const renderActive = (item) => {
+        if (item.type === 'SECTION') {
+          return '<div class="w-full text-center py-[1cqw]"><span class="mono font-extrabold tracking-widest text-amber-400" style="font-size:' + Math.round(activeLyricPx * 0.65) + 'px;">— ' + escapeHTML(item.text) + ' —</span></div>';
+        }
+        const pColor = item.part ? (st.partColors[item.part] || '#39FF14') : '#FFFFFF';
+        return '<div class="flex items-baseline gap-[2cqw] w-full">' +
+          (item.part ? '<span class="shrink-0 leading-tight" style="color:' + pColor + '; font-size:' + activePartPx + 'px; font-weight:' + partWeight + ';">' + escapeHTML(item.part) + '</span>' : '') +
+          '<span class="font-black leading-snug break-keep" style="color:' + st.lyricColor + '; font-size:' + activeLyricPx + 'px;">' + escapeHTML(item.text) + '</span>' +
+        '</div>';
+      };
+
+      const renderUpcoming = (item) => {
+        if (item.type === 'SECTION') {
+          return '<div class="w-full opacity-50"><span class="mono font-bold text-amber-400" style="font-size:' + Math.round(nextLyricPx * 0.7) + 'px;">— ' + escapeHTML(item.text) + ' —</span></div>';
+        }
+        const pColor = item.part ? (st.partColors[item.part] || '#39FF14') : '#A1A1AA';
+        return '<div class="flex items-baseline gap-[1.8cqw] w-full opacity-45">' +
+          (item.part ? '<span class="shrink-0 leading-tight" style="color:' + pColor + '; font-size:' + nextPartPx + 'px; font-weight:' + partWeight + ';">' + escapeHTML(item.part) + '</span>' : '') +
+          '<span class="font-bold leading-snug text-zinc-200 break-keep" style="font-size:' + nextLyricPx + 'px;">' + escapeHTML(item.text) + '</span>' +
+        '</div>';
+      };
+
+      const progressPct = lines.length > 1 ? Math.round(((safeLineIdx + 1) / lines.length) * 100) : 100;
+
+      root.innerHTML = '<div class="w-full h-full bg-[#000000] flex flex-col justify-between p-[2.8cqw] ' + mirrorClass + '">' +
+        '<div class="grid grid-cols-[1fr_auto_1fr] items-center border-b border-zinc-800/90 pb-[1.2cqw] gap-2">' +
+          '<div class="mono font-bold text-zinc-500" style="font-size: clamp(14px, 1.4cqw, 26px);">#' + (st.currentSongIndex + 1) + '/' + st.setlist.length + '</div>' +
+          '<div class="text-center flex items-center justify-center gap-[1cqw] flex-wrap">' +
+            '<span class="font-extrabold text-white" style="font-size: clamp(18px, 2.1cqw, 42px);">' + escapeHTML(song.title) + '</span>' +
+            '<span class="mono font-bold" style="font-size: clamp(14px, 1.5cqw, 28px);">' + metaBadges + '</span>' +
+          '</div>' +
+          '<div class="text-right mono font-extrabold" style="font-size: clamp(16px, 2cqw, 38px); color:' + timerInfo.colorHex + ';">' + (st.showTimerOnMonitor ? timerInfo.text : '') + '</div>' +
+        '</div>' +
+        '<div class="flex-1 flex flex-col justify-center gap-[2.4cqw] px-[1.5cqw] overflow-hidden">' +
+          renderActive(currentItem) +
+          (upcomingItems.length > 0 ? '<div class="flex flex-col gap-[1.4cqw] pt-[0.8cqw]">' + upcomingItems.map(renderUpcoming).join('') + '</div>' : '') +
+        '</div>' +
+        '<div class="w-full h-[5px] bg-zinc-900 rounded-full overflow-hidden"><div class="h-full bg-cyan-500 transition-all duration-150" style="width:' + progressPct + '%;"></div></div>' +
+      '</div>';
+    }
+
+    window.addEventListener('message', (e) => {
+      if (e.data && e.data.type === 'SYNC_STATE') {
+        remoteState = e.data.state;
+        renderExternal();
+      } else if (e.data && e.data.type === 'ENTER_FULLSCREEN') {
+        document.documentElement.requestFullscreen().catch(() => {});
+      }
+    });
+
+    if ('BroadcastChannel' in window) {
+      const bc = new BroadcastChannel('STAGE_PROMPTER_SYNC_CHANNEL');
+      bc.onmessage = (e) => {
+        if (e.data && e.data.type === 'SYNC_STATE') {
+          remoteState = e.data.state;
+          renderExternal();
+        }
+      };
+    }
+
+    window.addEventListener('storage', (e) => {
+      if (e.key === 'STAGE_PROMPTER_STATE_V2' && e.newValue) {
+        try {
+          remoteState = JSON.parse(e.newValue);
+          renderExternal();
+        } catch (err) {}
+      }
+    });
+
+    try {
+      const initial = localStorage.getItem('STAGE_PROMPTER_STATE_V2');
+      if (initial) {
+        remoteState = JSON.parse(initial);
+        renderExternal();
+      }
+    } catch (err) {}
+
+    // Attempt auto-fullscreen on initial load if permitted by user gesture
+    setTimeout(() => {
+      document.documentElement.requestFullscreen().catch(() => {});
+    }, 120);
+
+    setInterval(renderExternal, 100);
+  <\/script>
+</body>
+</html>`);
+      doc.close();
+      setTimeout(broadcastState, 150);
+    }
+
+    // =========================================================================
+    // OPERATOR UI RENDERING
+    // =========================================================================
+    function renderAllOperatorViews() {
+      const song = state.setlist[state.currentSongIndex];
+      const parsed = parseLyrics(song ? song.rawLyrics : '');
+      autoAssignPartColors(parsed);
+
+      if (state.currentLineIndex >= parsed.length) {
+        state.currentLineIndex = Math.max(0, parsed.length - 1);
+      }
+
+      const previewEl = document.getElementById('operator-stage-preview');
+      if (previewEl) {
+        previewEl.innerHTML = buildStageHTML(state, false);
+      }
+
+      const counterEl = document.getElementById('preview-line-counter');
+      if (counterEl) {
+        counterEl.textContent = `LINE ${state.currentLineIndex + 1} / ${parsed.length}`;
+      }
+
+      const cueBadge = document.getElementById('preview-cue-badge');
+      if (cueBadge) {
+        if (state.cueMode === 'STOP') {
+          cueBadge.textContent = 'CUE: STOP';
+          cueBadge.className = 'mono text-[11px] font-extrabold px-2 py-0.5 rounded bg-[#CC0000]/20 text-[#FF3333] border border-[#CC0000]/50';
+        } else if (state.cueMode === 'BLACKOUT') {
+          cueBadge.textContent = 'BLACKOUT';
+          cueBadge.className = 'mono text-[11px] font-bold px-2 py-0.5 rounded bg-zinc-800 text-zinc-400 border border-zinc-700';
+        } else if (state.cueMode === 'TALK') {
+          cueBadge.textContent = 'TALK / MC';
+          cueBadge.className = 'mono text-[11px] font-bold px-2 py-0.5 rounded bg-amber-500/15 text-amber-400 border border-amber-500/30';
+        } else if (state.cueMode === 'STANDBY') {
+          cueBadge.textContent = 'STANDBY';
+          cueBadge.className = 'mono text-[11px] font-bold px-2 py-0.5 rounded bg-cyan-500/15 text-cyan-400 border border-cyan-500/30';
+        } else {
+          cueBadge.textContent = 'ON AIR';
+          cueBadge.className = 'mono text-[11px] font-bold px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-400 border border-emerald-500/30';
+        }
+      }
+
+      const cueModes = ['NORMAL', 'STOP', 'TALK', 'STANDBY', 'BLACKOUT'];
+      cueModes.forEach((m) => {
+        const btn = document.getElementById(`cue-${m}`);
+        if (!btn) return;
+        const active = state.cueMode === m;
+        if (m === 'STOP') {
+          btn.className = active
+            ? 'console-btn h-9 px-3.5 rounded font-extrabold text-xs border border-[#CC0000] bg-[#CC0000] text-white shadow-[0_0_14px_rgba(204,0,0,0.4)]'
+            : 'console-btn h-9 px-3.5 rounded font-bold text-xs border border-[#2b2b37] bg-[#15151b] text-[#e52222] hover:border-[#CC0000]';
+        } else if (m === 'NORMAL') {
+          btn.className = active
+            ? 'console-btn h-9 px-3.5 rounded font-extrabold text-xs border border-emerald-400 bg-emerald-500 text-black shadow-[0_0_12px_rgba(16,185,129,0.3)]'
+            : 'console-btn h-9 px-3.5 rounded font-bold text-xs border border-[#2b2b37] bg-[#15151b] text-zinc-300 hover:bg-[#1e1e26]';
+        } else if (m === 'TALK') {
+          btn.className = active
+            ? 'console-btn h-9 px-3.5 rounded font-extrabold text-xs border border-amber-300 bg-amber-500 text-black shadow-[0_0_12px_rgba(245,158,11,0.3)]'
+            : 'console-btn h-9 px-3.5 rounded font-bold text-xs border border-[#2b2b37] bg-[#15151b] text-amber-400 hover:bg-[#1e1e26]';
+        } else if (m === 'STANDBY') {
+          btn.className = active
+            ? 'console-btn h-9 px-3.5 rounded font-extrabold text-xs border border-cyan-300 bg-cyan-500 text-black shadow-[0_0_12px_rgba(6,182,212,0.3)]'
+            : 'console-btn h-9 px-3.5 rounded font-bold text-xs border border-[#2b2b37] bg-[#15151b] text-cyan-400 hover:bg-[#1e1e26]';
+        } else {
+          btn.className = active
+            ? 'console-btn h-9 px-3.5 rounded font-extrabold text-xs border border-zinc-300 bg-zinc-700 text-white'
+            : 'console-btn h-9 px-3.5 rounded font-bold text-xs border border-[#2b2b37] bg-[#15151b] text-zinc-400 hover:bg-[#1e1e26]';
+        }
+      });
+
+      const btnMirror = document.getElementById('btn-mirror');
+      if (btnMirror) {
+        btnMirror.textContent = `좌우반전: ${state.mirror ? 'ON' : 'OFF'}`;
+        btnMirror.className = state.mirror
+          ? 'console-btn h-9 px-3 rounded bg-cyan-500 text-black font-extrabold text-xs'
+          : 'console-btn h-9 px-3 rounded bg-[#15151b] hover:bg-[#1e1e26] border border-[#2b2b36] text-zinc-200 font-bold text-xs';
+      }
+
+      const btnShowTimer = document.getElementById('btn-show-timer');
+      if (btnShowTimer) {
+        btnShowTimer.textContent = `모니터 표시: ${state.showTimerOnMonitor ? 'ON' : 'OFF'}`;
+        btnShowTimer.className = state.showTimerOnMonitor
+          ? 'console-btn h-8 px-3 rounded text-xs font-extrabold border border-emerald-400 bg-emerald-500 text-black'
+          : 'console-btn h-8 px-3 rounded text-xs font-bold border border-[#2b2b37] bg-[#16161d] text-zinc-400';
+      }
+
+      const btnFsTimer = document.getElementById('btn-fs-timer');
+      if (btnFsTimer) {
+        btnFsTimer.textContent = `전체화면 타이머: ${state.fullscreenTimer ? 'ON' : 'OFF'}`;
+        btnFsTimer.className = state.fullscreenTimer
+          ? 'console-btn h-8 px-3 rounded text-xs font-extrabold border border-amber-300 bg-amber-500 text-black'
+          : 'console-btn h-8 px-3 rounded text-xs font-bold border border-[#2b2b37] bg-[#16161d] text-zinc-400';
+      }
+
+      ['CLOCK', 'COUNTDOWN', 'ELAPSED'].forEach((tm) => {
+        const b = document.getElementById(`tmode-${tm}`);
+        if (!b) return;
+        b.className = state.timerMode === tm
+          ? 'console-btn h-8 rounded text-xs font-extrabold border border-cyan-400 bg-cyan-500 text-black'
+          : 'console-btn h-8 rounded text-xs font-bold border border-[#2b2b37] bg-[#15151b] text-zinc-400 hover:bg-[#1e1e26]';
+      });
+
+      const cdInputs = document.getElementById('countdown-inputs');
+      if (cdInputs) {
+        cdInputs.style.display = state.timerMode === 'COUNTDOWN' ? 'flex' : 'none';
+      }
+
+      const btnStart = document.getElementById('btn-timer-start');
+      if (btnStart) {
+        if (state.timerMode === 'CLOCK') {
+          btnStart.style.display = 'none';
+        } else {
+          btnStart.style.display = 'inline-block';
+          btnStart.textContent = state.timerRunning ? 'PAUSE' : 'START';
+          btnStart.className = state.timerRunning
+            ? 'console-btn h-9 px-4 rounded bg-amber-500 hover:bg-amber-400 text-black font-extrabold text-xs'
+            : 'console-btn h-9 px-4 rounded bg-emerald-500 hover:bg-emerald-400 text-black font-extrabold text-xs';
+        }
+      }
+
+      const btnPartBold = document.getElementById('btn-part-bold');
+      if (btnPartBold) {
+        btnPartBold.textContent = state.partBold ? 'BOLD: ON' : 'REGULAR';
+        btnPartBold.className = state.partBold
+          ? 'console-btn h-8 px-3.5 rounded text-xs font-extrabold border border-cyan-400 bg-cyan-500 text-black'
+          : 'console-btn h-8 px-3.5 rounded text-xs font-bold border border-[#2b2b37] bg-[#181820] text-zinc-300';
+      }
+
+      document.querySelectorAll('.lyric-preset-btn').forEach((btn) => {
+        const c = btn.getAttribute('data-lcolor');
+        if (c === state.lyricColor) {
+          btn.style.borderColor = c;
+          btn.style.boxShadow = `0 0 8px ${c}55`;
+        } else {
+          btn.style.borderColor = '#2b2b37';
+          btn.style.boxShadow = 'none';
+        }
+      });
+
+      const linesListEl = document.getElementById('interactive-lines-list');
+      if (linesListEl) {
+        linesListEl.innerHTML = parsed.map((item, idx) => {
+          const isCurrent = idx === state.currentLineIndex;
+          const rowBg = isCurrent
+            ? 'bg-cyan-500/15 border border-cyan-500/70'
+            : 'hover:bg-[#15151d] border border-transparent';
+          if (item.type === 'SECTION') {
+            return `
+              <div onclick="jumpToLine(${idx})" class="px-2.5 py-1.5 rounded cursor-pointer text-xs mono text-amber-400 font-bold ${rowBg}">
+                <span class="text-zinc-500 mr-2">${pad2(idx + 1)}</span> — ${escapeHTML(item.text)} —
+              </div>
+            `;
+          }
+          const pColor = item.part ? (state.partColors[item.part] || '#39FF14') : '#71717a';
+          return `
+            <div onclick="jumpToLine(${idx})" class="px-2.5 py-1.5 rounded cursor-pointer text-xs flex items-center gap-2 ${rowBg}">
+              <span class="mono text-zinc-500 shrink-0">${pad2(idx + 1)}</span>
+              ${item.part ? `<span class="font-extrabold shrink-0" style="color:${pColor};">[${escapeHTML(item.part)}]</span>` : ''}
+              <span class="${isCurrent ? 'text-white font-bold' : 'text-zinc-300'} truncate">${escapeHTML(item.text)}</span>
+            </div>
+          `;
+        }).join('');
+      }
+
+      updateTimerReadoutsOnly();
+      broadcastState();
+    }
+
+    function updateTimerReadoutsOnly() {
+      const nowMs = Date.now();
+      const timerInfo = computeTimerDisplay(state, nowMs);
+
+      const sysClockEl = document.getElementById('header-sys-clock');
+      if (sysClockEl) {
+        sysClockEl.textContent = formatClockHHMMSS(nowMs);
+      }
+
+      const outBadge = document.getElementById('active-output-monitor-badge');
+      if (outBadge && (!stageWindowRef || stageWindowRef.closed)) {
+        outBadge.textContent = 'OUT: 미연결';
+        outBadge.className = 'mono text-[11px] font-bold px-2 py-0.5 rounded bg-[#15151b] text-zinc-400 border border-[#262631]';
+      }
+
+      const opReadout = document.getElementById('operator-timer-readout');
+      if (opReadout) {
+        opReadout.textContent = timerInfo.text;
+        opReadout.style.color = timerInfo.colorHex;
+      }
+
+      const previewEl = document.getElementById('operator-stage-preview');
+      if (previewEl && (state.showTimerOnMonitor || state.fullscreenTimer)) {
+        previewEl.innerHTML = buildStageHTML(state, false);
+      }
+
+      if (state.timerMode === 'COUNTDOWN' && state.timerRunning && state.timerEndTimestamp) {
+        if (nowMs >= state.timerEndTimestamp) {
+          state.timerRunning = false;
+          state.timerRemainingSec = 0;
+          state.timerEndTimestamp = null;
+          renderAllOperatorViews();
+        }
+      }
+    }
+
+    function renderSetlistPanel() {
+      const container = document.getElementById('setlist-container');
+      if (!container) return;
+      container.innerHTML = state.setlist.map((song, idx) => {
+        const active = idx === state.currentSongIndex;
+        return `
+          <div onclick="selectSong(${idx})" class="flex items-center justify-between px-3 py-2 rounded cursor-pointer border transition ${active ? 'bg-cyan-500/15 border-cyan-500/70 text-white' : 'bg-[#131319] border-[#22222c] text-zinc-300 hover:bg-[#1a1a22]'}">
+            <div class="flex items-center gap-2.5 truncate">
+              <span class="mono text-xs font-extrabold ${active ? 'text-cyan-400' : 'text-zinc-500'}">#${pad2(idx + 1)}</span>
+              <span class="text-xs font-bold truncate">${escapeHTML(song.title)}</span>
+            </div>
+            <div class="flex items-center gap-1.5 shrink-0">
+              ${song.bpm ? `<span class="mono text-[10px] px-1.5 py-0.5 rounded bg-black border border-[#24242f] text-amber-400">${escapeHTML(song.bpm)}</span>` : ''}
+              ${state.setlist.length > 1 ? `<button type="button" onclick="deleteSong(event, ${idx})" class="w-5 h-5 rounded bg-[#1d1d26] hover:bg-red-900 text-zinc-400 hover:text-white text-[10px] font-bold flex items-center justify-center">✕</button>` : ''}
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderPartColorsPanel() {
+      const container = document.getElementById('part-colors-container');
+      if (!container) return;
+      const entries = Object.entries(state.partColors);
+      if (entries.length === 0) {
+        container.innerHTML = `<span class="text-xs text-zinc-500">가사에 [이름] 형식을 입력하면 자동 추가됩니다.</span>`;
+        return;
+      }
+      container.innerHTML = entries.map(([name, color]) => `
+        <label class="console-btn flex items-center gap-2 bg-[#0b0b0f] border border-[#272733] rounded px-2.5 py-1.5 cursor-pointer hover:border-zinc-500">
+          <input type="color" value="${color}" onchange="changePartColor('${escapeHTML(name)}', this.value)" class="w-4 h-4 bg-transparent border-0 cursor-pointer" />
+          <span class="text-xs font-extrabold" style="color:${color};">${escapeHTML(name)}</span>
+        </label>
+      `).join('');
+    }
+
+    function syncInputsFromCurrentSong() {
+      const song = state.setlist[state.currentSongIndex];
+      if (!song) return;
+      document.getElementById('edit-song-title').value = song.title || '';
+      document.getElementById('edit-song-key').value = song.key || '';
+      document.getElementById('edit-song-bpm').value = song.bpm || '';
+      document.getElementById('edit-song-lyrics').value = song.rawLyrics || '';
+
+      document.getElementById('slider-lyric-size').value = state.lyricFontSize;
+      document.getElementById('val-lyric-size').textContent = `${state.lyricFontSize}px`;
+      document.getElementById('slider-part-size').value = state.partFontSize;
+      document.getElementById('val-part-size').textContent = `${state.partFontSize}px`;
+      document.getElementById('slider-next-lines').value = state.nextLinesCount;
+      document.getElementById('val-next-lines').textContent = `${state.nextLinesCount}줄`;
+
+      const mins = Math.floor(state.countdownPresetSec / 60);
+      const secs = state.countdownPresetSec % 60;
+      document.getElementById('input-cd-min').value = mins;
+      document.getElementById('input-cd-sec').value = secs;
+    }
+
+    function setCueMode(mode) {
+      state.cueMode = mode;
+      renderAllOperatorViews();
+    }
+
+    function toggleMirror() {
+      state.mirror = !state.mirror;
+      renderAllOperatorViews();
+    }
+
+    function toggleShowTimer() {
+      state.showTimerOnMonitor = !state.showTimerOnMonitor;
+      renderAllOperatorViews();
+    }
+
+    function toggleFullscreenTimer() {
+      state.fullscreenTimer = !state.fullscreenTimer;
+      renderAllOperatorViews();
+    }
+
+    function setTimerMode(mode) {
+      state.timerMode = mode;
+      state.timerRunning = false;
+      state.timerEndTimestamp = null;
+      state.timerElapsedStartTimestamp = null;
+      if (mode === 'COUNTDOWN') {
+        state.timerRemainingSec = state.countdownPresetSec;
+      } else if (mode === 'ELAPSED') {
+        state.timerElapsedBaseSec = 0;
+      }
+      renderAllOperatorViews();
+    }
+
+    function updateCountdownPreset() {
+      const m = Math.max(0, parseInt(document.getElementById('input-cd-min').value, 10) || 0);
+      const s = Math.min(59, Math.max(0, parseInt(document.getElementById('input-cd-sec').value, 10) || 0));
+      state.countdownPresetSec = m * 60 + s;
+      if (!state.timerRunning) {
+        state.timerRemainingSec = state.countdownPresetSec;
+      }
+      renderAllOperatorViews();
+    }
+
+    function startOrPauseTimer() {
+      if (state.timerMode === 'CLOCK') return;
+      const now = Date.now();
+
+      if (state.timerMode === 'COUNTDOWN') {
+        if (state.timerRunning) {
+          const diffMs = Math.max(0, (state.timerEndTimestamp || now) - now);
+          state.timerRemainingSec = Math.ceil(diffMs / 1000);
+          state.timerEndTimestamp = null;
+          state.timerRunning = false;
+        } else {
+          if (state.timerRemainingSec <= 0) {
+            state.timerRemainingSec = state.countdownPresetSec;
+          }
+          state.timerEndTimestamp = now + state.timerRemainingSec * 1000;
+          state.timerRunning = true;
+        }
+      } else if (state.timerMode === 'ELAPSED') {
+        if (state.timerRunning) {
+          const diffMs = Math.max(0, now - (state.timerElapsedStartTimestamp || now));
+          state.timerElapsedBaseSec += Math.floor(diffMs / 1000);
+          state.timerElapsedStartTimestamp = null;
+          state.timerRunning = false;
+        } else {
+          state.timerElapsedStartTimestamp = now;
+          state.timerRunning = true;
+        }
+      }
+      renderAllOperatorViews();
+    }
+
+    function resetTimer() {
+      state.timerRunning = false;
+      state.timerEndTimestamp = null;
+      state.timerElapsedStartTimestamp = null;
+      if (state.timerMode === 'COUNTDOWN') {
+        state.timerRemainingSec = state.countdownPresetSec;
+      } else if (state.timerMode === 'ELAPSED') {
+        state.timerElapsedBaseSec = 0;
+      }
+      renderAllOperatorViews();
+    }
+
+    function updateDisplaySettings() {
+      state.lyricFontSize = parseInt(document.getElementById('slider-lyric-size').value, 10) || 88;
+      state.partFontSize = parseInt(document.getElementById('slider-part-size').value, 10) || 56;
+      state.nextLinesCount = parseInt(document.getElementById('slider-next-lines').value, 10) || 0;
+
+      document.getElementById('val-lyric-size').textContent = `${state.lyricFontSize}px`;
+      document.getElementById('val-part-size').textContent = `${state.partFontSize}px`;
+      document.getElementById('val-next-lines').textContent = `${state.nextLinesCount}줄`;
+      renderAllOperatorViews();
+    }
+
+    function togglePartBold() {
+      state.partBold = !state.partBold;
+      renderAllOperatorViews();
+    }
+
+    function setLyricColor(hex) {
+      state.lyricColor = hex;
+      renderAllOperatorViews();
+    }
+
+    function changePartColor(name, hex) {
+      state.partColors[name] = hex;
+      renderPartColorsPanel();
+      renderAllOperatorViews();
+    }
+
+    function selectSong(idx) {
+      state.currentSongIndex = idx;
+      state.currentLineIndex = 0;
+      renderSetlistPanel();
+      syncInputsFromCurrentSong();
+      renderAllOperatorViews();
+    }
+
+    function addNewSong() {
+      const num = state.setlist.length + 1;
+      state.setlist.push({
+        id: 'song-' + Date.now(),
+        title: `${pad2(num)}. 새로운 곡`,
+        key: 'C Major',
+        bpm: '120',
+        rawLyrics: `[지훈] 새로운 가사 첫 번째 줄\n[민수] 새로운 가사 두 번째 줄`
+      });
+      selectSong(state.setlist.length - 1);
+    }
+
+    function deleteSong(e, idx) {
+      e.stopPropagation();
+      if (state.setlist.length <= 1) return;
+      state.setlist.splice(idx, 1);
+      if (state.currentSongIndex >= state.setlist.length) {
+        state.currentSongIndex = state.setlist.length - 1;
+      }
+      selectSong(state.currentSongIndex);
+    }
+
+    function updateCurrentSongMeta() {
+      const song = state.setlist[state.currentSongIndex];
+      if (!song) return;
+      song.title = document.getElementById('edit-song-title').value;
+      song.key = document.getElementById('edit-song-key').value;
+      song.bpm = document.getElementById('edit-song-bpm').value;
+      renderSetlistPanel();
+      renderAllOperatorViews();
+    }
+
+    function updateCurrentSongLyrics() {
+      const song = state.setlist[state.currentSongIndex];
+      if (!song) return;
+      song.rawLyrics = document.getElementById('edit-song-lyrics').value;
+      renderAllOperatorViews();
+    }
+
+    function jumpToLine(idx) {
+      state.currentLineIndex = idx;
+      renderAllOperatorViews();
+    }
+
+    function nextLine() {
+      const song = state.setlist[state.currentSongIndex];
+      const lines = parseLyrics(song ? song.rawLyrics : '');
+      if (state.currentLineIndex < lines.length - 1) {
+        state.currentLineIndex++;
+      } else if (state.currentSongIndex < state.setlist.length - 1) {
+        state.currentSongIndex++;
+        state.currentLineIndex = 0;
+        renderSetlistPanel();
+        syncInputsFromCurrentSong();
+      }
+      renderAllOperatorViews();
+    }
+
+    function prevLine() {
+      if (state.currentLineIndex > 0) {
+        state.currentLineIndex--;
+      } else if (state.currentSongIndex > 0) {
+        state.currentSongIndex--;
+        const prevSongObj = state.setlist[state.currentSongIndex];
+        const prevLines = parseLyrics(prevSongObj ? prevSongObj.rawLyrics : '');
+        state.currentLineIndex = Math.max(0, prevLines.length - 1);
+        renderSetlistPanel();
+        syncInputsFromCurrentSong();
+      }
+      renderAllOperatorViews();
+    }
+
+    function nextSong() {
+      if (state.currentSongIndex < state.setlist.length - 1) {
+        selectSong(state.currentSongIndex + 1);
+      }
+    }
+
+    function prevSong() {
+      if (state.currentSongIndex > 0) {
+        selectSong(state.currentSongIndex - 1);
+      }
+    }
+
+    function exportSetlist() {
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `stage_prompter_setlist_${new Date().toISOString().slice(0, 10)}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    function importSetlist(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        try {
+          const imported = JSON.parse(e.target.result);
+          if (imported && Array.isArray(imported.setlist)) {
+            state = { ...state, ...imported };
+            state.timerRunning = false;
+            state.timerEndTimestamp = null;
+            state.timerElapsedStartTimestamp = null;
+            renderSetlistPanel();
+            renderPartColorsPanel();
+            syncInputsFromCurrentSong();
+            renderAllOperatorViews();
+          }
+        } catch (err) {
+          alert('유효하지 않은 JSON 파일입니다.');
+        }
+      };
+      reader.readAsText(file);
+      event.target.value = '';
+    }
+
+    // Keyboard Mapping: Number Keys (0-9) + Arrow Keys + Escape
+    window.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        closeDisplayPickerModal();
+        clearIdentifyPopups();
+        return;
+      }
+
+      const tag = (e.target && e.target.tagName) ? e.target.tagName.toUpperCase() : '';
+      const type = (e.target && e.target.type) ? e.target.type.toLowerCase() : '';
+      if (tag === 'TEXTAREA') return;
+      if (tag === 'INPUT' && type !== 'range' && type !== 'button' && type !== 'color') return;
+
+      const key = e.key;
+      if (key === '1') { e.preventDefault(); setCueMode('NORMAL'); }
+      else if (key === '2') { e.preventDefault(); setCueMode('STOP'); }
+      else if (key === '3') { e.preventDefault(); setCueMode('TALK'); }
+      else if (key === '4') { e.preventDefault(); setCueMode('STANDBY'); }
+      else if (key === '5') { e.preventDefault(); setCueMode('BLACKOUT'); }
+      else if (key === '6' || key === 'ArrowLeft') { e.preventDefault(); prevSong(); }
+      else if (key === '7' || key === 'ArrowRight') { e.preventDefault(); nextSong(); }
+      else if (key === '8' || key === 'ArrowUp') { e.preventDefault(); prevLine(); }
+      else if (key === '9' || key === 'ArrowDown') { e.preventDefault(); nextLine(); }
+      else if (key === '0') { e.preventDefault(); jumpToLine(0); }
+    });
+
+    document.addEventListener('click', (e) => {
+      if (e.target && e.target.closest('button')) {
+        e.target.closest('button').blur();
+      }
+    });
+
+    renderSetlistPanel();
+    renderPartColorsPanel();
+    syncInputsFromCurrentSong();
+    renderAllOperatorViews();
+
+    setInterval(updateTimerReadoutsOnly, 100);
+  </script>
+</body>
+</html>
