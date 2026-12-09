@@ -125,22 +125,22 @@
     }
 
     .huge-time-6 {
-      font-size: clamp(48px, 21cqw, 460px);
+      font-size: 21cqw;
       line-height: 1;
       letter-spacing: -0.03em;
     }
     .huge-time-8 {
-      font-size: clamp(38px, 15.5cqw, 340px);
+      font-size: 15.5cqw;
       line-height: 1;
       letter-spacing: -0.03em;
     }
     .huge-stop-text {
-      font-size: clamp(64px, 23cqw, 520px);
+      font-size: 23cqw;
       line-height: 1;
       letter-spacing: 0.04em;
     }
     .huge-cue-text {
-      font-size: clamp(44px, 13cqw, 280px);
+      font-size: 13cqw;
       line-height: 1.05;
     }
   </style>
@@ -155,7 +155,7 @@
         <span class="mono font-extrabold tracking-wider text-xs text-zinc-100">STAGE PROMPTER PRO</span>
       </div>
       <div class="hidden sm:flex items-center gap-2 text-xs mono text-zinc-400">
-        <span class="px-2 py-0.5 rounded bg-[#15151b] border border-[#23232d] text-zinc-400">CONSOLE v2.9</span>
+        <span class="px-2 py-0.5 rounded bg-[#15151b] border border-[#23232d] text-zinc-400">NEW SESSION</span>
         <span class="text-zinc-600">|</span>
         <span>SYS <b id="header-sys-clock" class="text-zinc-200 font-bold">00:00:00</b></span>
       </div>
@@ -185,13 +185,22 @@
       <button type="button" onclick="toggleMirror()" id="btn-mirror" class="console-btn h-9 px-3 rounded bg-[#15151b] hover:bg-[#1e1e26] border border-[#2b2b36] text-zinc-200 font-bold text-xs">
         좌우반전: OFF
       </button>
-      <button type="button" onclick="exportSetlist()" class="console-btn h-9 px-3 rounded bg-[#15151b] hover:bg-[#1e1e26] border border-[#2b2b36] text-zinc-200 font-bold text-xs">
-        JSON 저장
-      </button>
-      <label class="console-btn h-9 px-3 rounded bg-[#15151b] hover:bg-[#1e1e26] border border-[#2b2b36] text-zinc-200 font-bold text-xs flex items-center cursor-pointer">
-        JSON 불러오기
-        <input type="file" accept=".json" onchange="importSetlist(event)" class="hidden" />
+
+      <!-- TXT FILE IMPORT BUTTON -->
+      <label class="console-btn h-9 px-3.5 rounded bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/50 text-emerald-300 font-extrabold text-xs flex items-center gap-1.5 cursor-pointer">
+        <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4">
+          <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+          <polyline points="14 2 14 8 20 8" />
+          <line x1="12" y1="18" x2="12" y2="12" />
+          <polyline points="9 15 12 12 15 15" />
+        </svg>
+        <span>TXT 파일 불러오기</span>
+        <input type="file" accept=".txt,text/plain" onchange="importTxtFile(event)" class="hidden" />
       </label>
+
+      <button type="button" onclick="resetToNewProject()" class="console-btn h-9 px-3 rounded bg-[#15151b] hover:bg-[#1e1e26] border border-[#2b2b36] text-zinc-300 font-bold text-xs">
+        새 프로젝트 초기화
+      </button>
     </div>
   </header>
 
@@ -241,7 +250,7 @@
         <div class="flex items-center justify-between">
           <div class="flex items-center gap-2">
             <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
-            <span class="module-label text-zinc-200">LIVE STAGE FEED (실시간 무대 송출 화면)</span>
+            <span class="module-label text-zinc-200">LIVE STAGE FEED (프리뷰 · 송출 1:1 동일 비율)</span>
           </div>
           <div class="flex items-center gap-2">
             <span id="active-output-monitor-badge" class="mono text-[11px] font-bold px-2 py-0.5 rounded bg-[#15151b] text-zinc-400 border border-[#262631]">OUT: 미연결</span>
@@ -321,23 +330,23 @@
 
       <!-- TYPOGRAPHY & COLOR FADERS MODULE -->
       <div class="console-module p-4 flex flex-col gap-4">
-        <span class="module-label">TYPOGRAPHY &amp; COLOR PARAMETERS</span>
+        <span class="module-label">TYPOGRAPHY &amp; COLOR PARAMETERS (비율 고정 스케일)</span>
 
         <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
           <div class="bg-[#131319] border border-[#22222c] rounded p-3 flex flex-col gap-2">
             <div class="flex justify-between items-center text-xs">
               <span class="text-zinc-400 font-semibold">가사 크기 (LYRIC)</span>
-              <span id="val-lyric-size" class="mono text-cyan-400 font-bold bg-black px-1.5 py-0.5 rounded border border-[#23232d]">88px</span>
+              <span id="val-lyric-size" class="mono text-cyan-400 font-bold bg-black px-1.5 py-0.5 rounded border border-[#23232d]">100%</span>
             </div>
-            <input type="range" id="slider-lyric-size" min="40" max="150" value="88" oninput="updateDisplaySettings()" />
+            <input type="range" id="slider-lyric-size" min="45" max="170" value="100" oninput="updateDisplaySettings()" />
           </div>
 
           <div class="bg-[#131319] border border-[#22222c] rounded p-3 flex flex-col gap-2">
             <div class="flex justify-between items-center text-xs">
               <span class="text-zinc-400 font-semibold">사람 이름 크기 (PART)</span>
-              <span id="val-part-size" class="mono text-cyan-400 font-bold bg-black px-1.5 py-0.5 rounded border border-[#23232d]">56px</span>
+              <span id="val-part-size" class="mono text-cyan-400 font-bold bg-black px-1.5 py-0.5 rounded border border-[#23232d]">100%</span>
             </div>
-            <input type="range" id="slider-part-size" min="24" max="130" value="56" oninput="updateDisplaySettings()" />
+            <input type="range" id="slider-part-size" min="45" max="170" value="100" oninput="updateDisplaySettings()" />
           </div>
 
           <div class="bg-[#131319] border border-[#22222c] rounded p-3 flex flex-col gap-2">
@@ -418,7 +427,7 @@
         <div id="interactive-lines-list" class="bg-[#08080a] border border-[#23232d] rounded p-2 max-h-52 overflow-y-auto flex flex-col gap-1"></div>
 
         <div class="flex items-center justify-between text-[11px] text-zinc-400 pt-1">
-          <span>입력 문법: <code class="text-cyan-400 bg-[#15151b] px-1.5 py-0.5 rounded">[이름] 가사</code> / <code class="text-amber-400 bg-[#15151b] px-1.5 py-0.5 rounded">--- [SECTION] ---</code></span>
+          <span>입력 문법: <code class="text-cyan-400 bg-[#15151b] px-1.5 py-0.5 rounded">[이름] 가사</code> / <code class="text-amber-400 bg-[#15151b] px-1.5 py-0.5 rounded">--- [SECTION] ---</code> / TXT 다중곡: <code class="text-emerald-400 bg-[#15151b] px-1.5 py-0.5 rounded">=== 곡제목 ===</code></span>
         </div>
 
         <!-- Raw Textarea -->
@@ -482,74 +491,51 @@
       '#FB923C', '#F472B6', '#A3E635', '#38BDF8'
     ];
 
-    const DEFAULT_SETLIST = [
-      {
-        id: 'song-1',
-        title: '01. 밤하늘의 별을 따라서 (Opening)',
-        key: 'G Major',
-        bpm: '124',
-        rawLyrics: `--- [INTRO / 8 BARS] ---
-[지훈] 어두운 무대 위로 조명이 켜지면
-[민수] 심장 소리마저 리듬이 되어가
-[서연] 우리가 기다려온 바로 이 순간
-[ALL] 다 같이 손을 들어 하늘을 향해 외쳐
---- [CHORUS] ---
-[지훈] 빛나는 별빛 아래 멈추지 마
-[서연] 너와 나의 목소리가 하나 될 때까지
-[ALL] 끝없이 펼쳐진 이 밤을 노래해`
-      },
-      {
-        id: 'song-2',
-        title: '02. 새벽의 끝에서 (Ballad)',
-        key: 'Eb Maj',
-        bpm: '72',
-        rawLyrics: `--- [VERSE 1] ---
-[서연] 차가운 바람이 창가를 스칠 때
-[지훈] 아무 말 없이 너의 곁을 지켰어
---- [CHORUS] ---
-[민수] 시간이 흘러도 변하지 않는 건
-[ALL] 너를 향한 나의 진심뿐이야`
-      }
-    ];
+    function createFreshInitialState() {
+      return {
+        setlist: [
+          {
+            id: 'song-' + Date.now(),
+            title: '01. 새로운 공연 큐시트',
+            key: '',
+            bpm: '',
+            rawLyrics: `--- [INTRO] ---
+[파트1] 상단 'TXT 파일 불러오기'로 가사를 불러오거나 직접 입력하세요
+[파트2] 프리뷰와 외부 모니터 화면은 항상 1:1 동일 비율로 송출됩니다`
+          }
+        ],
+        currentSongIndex: 0,
+        currentLineIndex: 0,
+        cueMode: 'NORMAL',
+        mirror: false,
+        lyricScalePct: 100,
+        partScalePct: 100,
+        partBold: true,
+        lyricColor: '#FFFFFF',
+        nextLinesCount: 2,
+        partColors: {
+          '파트1': '#39FF14',
+          '파트2': '#00E5FF',
+          'ALL': '#FF6B6B'
+        },
+        showTimerOnMonitor: true,
+        fullscreenTimer: false,
+        timerMode: 'CLOCK',
+        timerRunning: false,
+        countdownPresetSec: 180,
+        timerRemainingSec: 180,
+        timerEndTimestamp: null,
+        timerElapsedBaseSec: 0,
+        timerElapsedStartTimestamp: null
+      };
+    }
 
-    let state = {
-      setlist: JSON.parse(JSON.stringify(DEFAULT_SETLIST)),
-      currentSongIndex: 0,
-      currentLineIndex: 0,
-      cueMode: 'NORMAL',
-      mirror: false,
-      lyricFontSize: 88,
-      partFontSize: 56,
-      partBold: true,
-      lyricColor: '#FFFFFF',
-      nextLinesCount: 2,
-      partColors: {
-        '지훈': '#39FF14',
-        '민수': '#00E5FF',
-        '서연': '#FFF01F',
-        'ALL': '#FF6B6B'
-      },
-      showTimerOnMonitor: true,
-      fullscreenTimer: false,
-      timerMode: 'CLOCK',
-      timerRunning: false,
-      countdownPresetSec: 180,
-      timerRemainingSec: 180,
-      timerEndTimestamp: null,
-      timerElapsedBaseSec: 0,
-      timerElapsedStartTimestamp: null
-    };
-
+    // Always start with a brand new project on load (never restore old session)
     try {
-      const saved = localStorage.getItem('STAGE_PROMPTER_STATE_V2');
-      if (saved) {
-        const parsed = JSON.parse(saved);
-        state = { ...state, ...parsed };
-        state.timerRunning = false;
-        state.timerEndTimestamp = null;
-        state.timerElapsedStartTimestamp = null;
-      }
+      localStorage.removeItem('STAGE_PROMPTER_STATE_V2');
     } catch (e) {}
+
+    let state = createFreshInitialState();
 
     // =========================================================================
     // MULTI-MONITOR DETECTION, ROUTING & IDENTIFICATION
@@ -634,7 +620,7 @@
       if (res.supported) {
         statusEl.innerHTML = `총 <b class="text-cyan-400">${res.screens.length}대</b>의 모니터가 감지되었습니다. 송출할 모니터를 선택하세요.`;
       } else {
-        statusEl.innerHTML = `<span class="text-amber-400">다중 모니터 권한이 제한됨</span> (브라우저 주소창 좌측 권한에서 '창 관리'를 허용하거나 https/localhost로 실행하세요)`;
+        statusEl.innerHTML = `<span class="text-amber-400">다중 모니터 권한이 제한됨</span> (브라우저 주소창 좌측 권한에서 '창 관리'를 허용해 주세요)`;
       }
 
       gridEl.innerHTML = res.screens.map((scr, idx) => {
@@ -846,7 +832,11 @@
         .replace(/"/g, '&quot;');
     }
 
-    function buildStageHTML(st, isExternalWindow = false) {
+    // =========================================================================
+    // 1:1 IDENTICAL PROPORTIONAL STAGE RENDERER (cqw UNITS)
+    // Used identically in BOTH Operator Preview and External Stage Window!
+    // =========================================================================
+    function buildStageHTML(st) {
       const song = st.setlist[st.currentSongIndex] || { title: 'NO SONG', key: '', bpm: '', rawLyrics: '' };
       const lines = parseLyrics(song.rawLyrics);
       const safeLineIdx = Math.min(Math.max(0, st.currentLineIndex), lines.length - 1);
@@ -870,12 +860,12 @@
           <div class="w-full h-full bg-[#000000] flex flex-col justify-between p-[3cqw] ${mirrorClass}">
             <div class="grid grid-cols-[1fr_auto_1fr] items-center border-b border-zinc-800 pb-[1.2cqw]">
               <div></div>
-              <div class="text-center font-extrabold text-zinc-200" style="font-size: clamp(14px, 2cqw, 36px);">${escapeHTML(song.title)}</div>
-              <div class="text-right mono font-bold" style="font-size: clamp(14px, 2cqw, 34px); color: ${timerInfo.colorHex};">${st.showTimerOnMonitor ? timerInfo.text : ''}</div>
+              <div class="text-center font-extrabold text-zinc-200" style="font-size: 2.1cqw;">${escapeHTML(song.title)}</div>
+              <div class="text-right mono font-bold" style="font-size: 2cqw; color: ${timerInfo.colorHex};">${st.showTimerOnMonitor ? timerInfo.text : ''}</div>
             </div>
             <div class="flex-1 flex flex-col items-center justify-center gap-[1.5cqw]">
               <div class="huge-cue-text font-black text-amber-400 tracking-wider">TALK / MC</div>
-              <div class="text-zinc-400 font-bold" style="font-size: clamp(16px, 2.6cqw, 48px);">멘트 진행 중</div>
+              <div class="text-zinc-400 font-bold" style="font-size: 2.6cqw;">멘트 진행 중</div>
             </div>
             <div class="h-[1cqw]"></div>
           </div>
@@ -887,12 +877,12 @@
           <div class="w-full h-full bg-[#000000] flex flex-col justify-between p-[3cqw] ${mirrorClass}">
             <div class="grid grid-cols-[1fr_auto_1fr] items-center border-b border-zinc-800 pb-[1.2cqw]">
               <div></div>
-              <div class="text-center font-extrabold text-zinc-200" style="font-size: clamp(14px, 2cqw, 36px);">${escapeHTML(song.title)}</div>
-              <div class="text-right mono font-bold" style="font-size: clamp(14px, 2cqw, 34px); color: ${timerInfo.colorHex};">${st.showTimerOnMonitor ? timerInfo.text : ''}</div>
+              <div class="text-center font-extrabold text-zinc-200" style="font-size: 2.1cqw;">${escapeHTML(song.title)}</div>
+              <div class="text-right mono font-bold" style="font-size: 2cqw; color: ${timerInfo.colorHex};">${st.showTimerOnMonitor ? timerInfo.text : ''}</div>
             </div>
             <div class="flex-1 flex flex-col items-center justify-center gap-[1.5cqw]">
               <div class="huge-cue-text font-black text-cyan-400 tracking-wider">STANDBY</div>
-              <div class="text-zinc-300 font-bold" style="font-size: clamp(16px, 2.6cqw, 48px);">다음 곡 준비 대기</div>
+              <div class="text-zinc-300 font-bold" style="font-size: 2.6cqw;">다음 곡 준비 대기</div>
             </div>
             <div class="h-[1cqw]"></div>
           </div>
@@ -905,8 +895,8 @@
           <div class="w-full h-full bg-[#000000] flex flex-col justify-between p-[3cqw] ${mirrorClass}">
             <div class="grid grid-cols-[1fr_auto_1fr] items-center border-b border-zinc-800 pb-[1.2cqw]">
               <div></div>
-              <div class="text-center font-extrabold text-zinc-100" style="font-size: clamp(14px, 2.1cqw, 38px);">${escapeHTML(song.title)}</div>
-              <div class="text-right mono font-bold text-zinc-500" style="font-size: clamp(11px, 1.4cqw, 24px);">${timerInfo.label}</div>
+              <div class="text-center font-extrabold text-zinc-100" style="font-size: 2.1cqw;">${escapeHTML(song.title)}</div>
+              <div class="text-right mono font-bold text-zinc-500" style="font-size: 1.4cqw;">${timerInfo.label}</div>
             </div>
             <div class="flex-1 flex items-center justify-center">
               <div class="mono font-extrabold ${sizeClass}" style="color: ${timerInfo.colorHex};">${timerInfo.text}</div>
@@ -916,11 +906,12 @@
         `;
       }
 
-      const scaleFactor = isExternalWindow ? 1 : 0.46;
-      const activeLyricPx = Math.round(st.lyricFontSize * scaleFactor);
-      const activePartPx = Math.round(st.partFontSize * scaleFactor);
-      const nextLyricPx = Math.round(activeLyricPx * 0.62);
-      const nextPartPx = Math.round(activePartPx * 0.65);
+      // Container-proportional cqw sizing: 100% = 4.6cqw lyric / 2.9cqw part
+      // Guarantees identical line wrapping & proportions at ANY screen resolution!
+      const activeLyricCqw = (4.6 * ((st.lyricScalePct || 100) / 100)).toFixed(3);
+      const activePartCqw = (2.9 * ((st.partScalePct || 100) / 100)).toFixed(3);
+      const nextLyricCqw = (activeLyricCqw * 0.62).toFixed(3);
+      const nextPartCqw = (activePartCqw * 0.65).toFixed(3);
       const partWeight = st.partBold ? '900' : '400';
 
       const currentItem = lines[safeLineIdx];
@@ -935,17 +926,17 @@
         if (item.type === 'SECTION') {
           return `
             <div class="w-full text-center py-[1cqw]">
-              <span class="mono font-extrabold tracking-widest text-amber-400" style="font-size: ${Math.round(activeLyricPx * 0.65)}px;">
+              <span class="mono font-extrabold tracking-widest text-amber-400" style="font-size: ${(activeLyricCqw * 0.65).toFixed(3)}cqw;">
                 — ${escapeHTML(item.text)} —
               </span>
             </div>
           `;
         }
-        const pColor = item.part ? (state.partColors[item.part] || '#39FF14') : '#FFFFFF';
+        const pColor = item.part ? (st.partColors[item.part] || '#39FF14') : '#FFFFFF';
         return `
           <div class="flex items-baseline gap-[2cqw] w-full">
-            ${item.part ? `<span class="shrink-0 leading-tight" style="color: ${pColor}; font-size: ${activePartPx}px; font-weight: ${partWeight};">${escapeHTML(item.part)}</span>` : ''}
-            <span class="font-black leading-snug break-keep" style="color: ${st.lyricColor}; font-size: ${activeLyricPx}px;">${escapeHTML(item.text)}</span>
+            ${item.part ? `<span class="shrink-0 leading-tight" style="color: ${pColor}; font-size: ${activePartCqw}cqw; font-weight: ${partWeight};">${escapeHTML(item.part)}</span>` : ''}
+            <span class="font-black leading-snug break-keep" style="color: ${st.lyricColor}; font-size: ${activeLyricCqw}cqw;">${escapeHTML(item.text)}</span>
           </div>
         `;
       };
@@ -954,15 +945,15 @@
         if (item.type === 'SECTION') {
           return `
             <div class="w-full opacity-50">
-              <span class="mono font-bold text-amber-400" style="font-size: ${Math.round(nextLyricPx * 0.7)}px;">— ${escapeHTML(item.text)} —</span>
+              <span class="mono font-bold text-amber-400" style="font-size: ${(nextLyricCqw * 0.7).toFixed(3)}cqw;">— ${escapeHTML(item.text)} —</span>
             </div>
           `;
         }
-        const pColor = item.part ? (state.partColors[item.part] || '#39FF14') : '#A1A1AA';
+        const pColor = item.part ? (st.partColors[item.part] || '#39FF14') : '#A1A1AA';
         return `
           <div class="flex items-baseline gap-[1.8cqw] w-full opacity-45">
-            ${item.part ? `<span class="shrink-0 leading-tight" style="color: ${pColor}; font-size: ${nextPartPx}px; font-weight: ${partWeight};">${escapeHTML(item.part)}</span>` : ''}
-            <span class="font-bold leading-snug text-zinc-200 break-keep" style="font-size: ${nextLyricPx}px;">${escapeHTML(item.text)}</span>
+            ${item.part ? `<span class="shrink-0 leading-tight" style="color: ${pColor}; font-size: ${nextPartCqw}cqw; font-weight: ${partWeight};">${escapeHTML(item.part)}</span>` : ''}
+            <span class="font-bold leading-snug text-zinc-200 break-keep" style="font-size: ${nextLyricCqw}cqw;">${escapeHTML(item.text)}</span>
           </div>
         `;
       };
@@ -971,15 +962,15 @@
 
       return `
         <div class="w-full h-full bg-[#000000] flex flex-col justify-between p-[2.8cqw] ${mirrorClass}">
-          <div class="grid grid-cols-[1fr_auto_1fr] items-center border-b border-zinc-800/90 pb-[1.2cqw] gap-2">
-            <div class="mono font-bold text-zinc-500" style="font-size: clamp(11px, 1.4cqw, 24px);">
+          <div class="grid grid-cols-[1fr_auto_1fr] items-center border-b border-zinc-800/90 pb-[1.2cqw] gap-[1cqw]">
+            <div class="mono font-bold text-zinc-500" style="font-size: 1.4cqw;">
               #${st.currentSongIndex + 1}/${st.setlist.length}
             </div>
             <div class="text-center flex items-center justify-center gap-[1cqw] flex-wrap">
-              <span class="font-extrabold text-white" style="font-size: clamp(14px, 2.1cqw, 38px);">${escapeHTML(song.title)}</span>
-              <span class="mono font-bold" style="font-size: clamp(11px, 1.5cqw, 26px);">${metaBadges}</span>
+              <span class="font-extrabold text-white" style="font-size: 2.1cqw;">${escapeHTML(song.title)}</span>
+              <span class="mono font-bold" style="font-size: 1.5cqw;">${metaBadges}</span>
             </div>
-            <div class="text-right mono font-extrabold" style="font-size: clamp(13px, 2cqw, 36px); color: ${timerInfo.colorHex};">
+            <div class="text-right mono font-extrabold" style="font-size: 2cqw; color: ${timerInfo.colorHex};">
               ${st.showTimerOnMonitor ? timerInfo.text : ''}
             </div>
           </div>
@@ -989,7 +980,7 @@
             ${upcomingItems.length > 0 ? `<div class="flex flex-col gap-[1.4cqw] pt-[0.8cqw]">${upcomingItems.map(renderUpcomingRow).join('')}</div>` : ''}
           </div>
 
-          <div class="w-full h-[4px] bg-zinc-900 rounded-full overflow-hidden">
+          <div class="w-full h-[0.35cqw] min-h-[3px] bg-zinc-900 rounded-full overflow-hidden">
             <div class="h-full bg-cyan-500 transition-all duration-150" style="width: ${progressPct}%;"></div>
           </div>
         </div>
@@ -1005,10 +996,6 @@
       : null;
 
     function broadcastState() {
-      try {
-        localStorage.setItem('STAGE_PROMPTER_STATE_V2', JSON.stringify(state));
-      } catch (e) {}
-
       if (syncChannel) {
         syncChannel.postMessage({ type: 'SYNC_STATE', state });
       }
@@ -1024,7 +1011,6 @@
       const targetScr = (screenIdx !== null && cachedScreensList[screenIdx]) ? cachedScreensList[screenIdx] : null;
       const outBadge = document.getElementById('active-output-monitor-badge');
 
-      // If already open, move to selected screen and request fullscreen on that screen
       if (stageWindowRef && !stageWindowRef.closed) {
         if (targetScr) {
           try {
@@ -1092,10 +1078,10 @@
     .mono { font-family: 'JetBrains Mono', monospace; font-variant-numeric: tabular-nums; }
     .stage-container { container-type: inline-size; width: 100vw; height: 100vh; background: #000000; }
     .mirror-x { transform: scaleX(-1); }
-    .huge-time-6 { font-size: clamp(64px, 21cqw, 480px); line-height: 1; letter-spacing: -0.03em; }
-    .huge-time-8 { font-size: clamp(48px, 15.5cqw, 360px); line-height: 1; letter-spacing: -0.03em; }
-    .huge-stop-text { font-size: clamp(80px, 23cqw, 540px); line-height: 1; letter-spacing: 0.04em; }
-    .huge-cue-text { font-size: clamp(56px, 13cqw, 300px); line-height: 1.05; }
+    .huge-time-6 { font-size: 21cqw; line-height: 1; letter-spacing: -0.03em; }
+    .huge-time-8 { font-size: 15.5cqw; line-height: 1; letter-spacing: -0.03em; }
+    .huge-stop-text { font-size: 23cqw; line-height: 1; letter-spacing: 0.04em; }
+    .huge-cue-text { font-size: 13cqw; line-height: 1.05; }
   </style>
 </head>
 <body ondblclick="toggleStageFullscreen()">
@@ -1185,12 +1171,12 @@
         root.innerHTML = '<div class="w-full h-full bg-[#000000] flex flex-col justify-between p-[3cqw] ' + mirrorClass + '">' +
           '<div class="grid grid-cols-[1fr_auto_1fr] items-center border-b border-zinc-800 pb-[1.2cqw]">' +
             '<div></div>' +
-            '<div class="text-center font-extrabold text-zinc-200" style="font-size: clamp(18px, 2cqw, 40px);">' + escapeHTML(song.title) + '</div>' +
-            '<div class="text-right mono font-bold" style="font-size: clamp(18px, 2cqw, 38px); color:' + timerInfo.colorHex + ';">' + (st.showTimerOnMonitor ? timerInfo.text : '') + '</div>' +
+            '<div class="text-center font-extrabold text-zinc-200" style="font-size: 2.1cqw;">' + escapeHTML(song.title) + '</div>' +
+            '<div class="text-right mono font-bold" style="font-size: 2cqw; color:' + timerInfo.colorHex + ';">' + (st.showTimerOnMonitor ? timerInfo.text : '') + '</div>' +
           '</div>' +
           '<div class="flex-1 flex flex-col items-center justify-center gap-[1.5cqw]">' +
             '<div class="huge-cue-text font-black text-amber-400 tracking-wider">TALK / MC</div>' +
-            '<div class="text-zinc-400 font-bold" style="font-size: clamp(20px, 2.6cqw, 52px);">멘트 진행 중</div>' +
+            '<div class="text-zinc-400 font-bold" style="font-size: 2.6cqw;">멘트 진행 중</div>' +
           '</div><div class="h-[1cqw]"></div></div>';
         return;
       }
@@ -1198,12 +1184,12 @@
         root.innerHTML = '<div class="w-full h-full bg-[#000000] flex flex-col justify-between p-[3cqw] ' + mirrorClass + '">' +
           '<div class="grid grid-cols-[1fr_auto_1fr] items-center border-b border-zinc-800 pb-[1.2cqw]">' +
             '<div></div>' +
-            '<div class="text-center font-extrabold text-zinc-200" style="font-size: clamp(18px, 2cqw, 40px);">' + escapeHTML(song.title) + '</div>' +
-            '<div class="text-right mono font-bold" style="font-size: clamp(18px, 2cqw, 38px); color:' + timerInfo.colorHex + ';">' + (st.showTimerOnMonitor ? timerInfo.text : '') + '</div>' +
+            '<div class="text-center font-extrabold text-zinc-200" style="font-size: 2.1cqw;">' + escapeHTML(song.title) + '</div>' +
+            '<div class="text-right mono font-bold" style="font-size: 2cqw; color:' + timerInfo.colorHex + ';">' + (st.showTimerOnMonitor ? timerInfo.text : '') + '</div>' +
           '</div>' +
           '<div class="flex-1 flex flex-col items-center justify-center gap-[1.5cqw]">' +
             '<div class="huge-cue-text font-black text-cyan-400 tracking-wider">STANDBY</div>' +
-            '<div class="text-zinc-300 font-bold" style="font-size: clamp(20px, 2.6cqw, 52px);">다음 곡 준비 대기</div>' +
+            '<div class="text-zinc-300 font-bold" style="font-size: 2.6cqw;">다음 곡 준비 대기</div>' +
           '</div><div class="h-[1cqw]"></div></div>';
         return;
       }
@@ -1212,8 +1198,8 @@
         root.innerHTML = '<div class="w-full h-full bg-[#000000] flex flex-col justify-between p-[3cqw] ' + mirrorClass + '">' +
           '<div class="grid grid-cols-[1fr_auto_1fr] items-center border-b border-zinc-800 pb-[1.2cqw]">' +
             '<div></div>' +
-            '<div class="text-center font-extrabold text-zinc-100" style="font-size: clamp(18px, 2.1cqw, 42px);">' + escapeHTML(song.title) + '</div>' +
-            '<div class="text-right mono font-bold text-zinc-500" style="font-size: clamp(14px, 1.4cqw, 26px);">' + timerInfo.label + '</div>' +
+            '<div class="text-center font-extrabold text-zinc-100" style="font-size: 2.1cqw;">' + escapeHTML(song.title) + '</div>' +
+            '<div class="text-right mono font-bold text-zinc-500" style="font-size: 1.4cqw;">' + timerInfo.label + '</div>' +
           '</div>' +
           '<div class="flex-1 flex items-center justify-center">' +
             '<div class="mono font-extrabold ' + sizeClass + '" style="color:' + timerInfo.colorHex + ';">' + timerInfo.text + '</div>' +
@@ -1221,10 +1207,10 @@
         return;
       }
 
-      const activeLyricPx = st.lyricFontSize;
-      const activePartPx = st.partFontSize;
-      const nextLyricPx = Math.round(activeLyricPx * 0.62);
-      const nextPartPx = Math.round(activePartPx * 0.65);
+      const activeLyricCqw = (4.6 * ((st.lyricScalePct || 100) / 100)).toFixed(3);
+      const activePartCqw = (2.9 * ((st.partScalePct || 100) / 100)).toFixed(3);
+      const nextLyricCqw = (activeLyricCqw * 0.62).toFixed(3);
+      const nextPartCqw = (activePartCqw * 0.65).toFixed(3);
       const partWeight = st.partBold ? '900' : '400';
 
       const currentItem = lines[safeLineIdx];
@@ -1237,42 +1223,42 @@
 
       const renderActive = (item) => {
         if (item.type === 'SECTION') {
-          return '<div class="w-full text-center py-[1cqw]"><span class="mono font-extrabold tracking-widest text-amber-400" style="font-size:' + Math.round(activeLyricPx * 0.65) + 'px;">— ' + escapeHTML(item.text) + ' —</span></div>';
+          return '<div class="w-full text-center py-[1cqw]"><span class="mono font-extrabold tracking-widest text-amber-400" style="font-size:' + (activeLyricCqw * 0.65).toFixed(3) + 'cqw;">— ' + escapeHTML(item.text) + ' —</span></div>';
         }
         const pColor = item.part ? (st.partColors[item.part] || '#39FF14') : '#FFFFFF';
         return '<div class="flex items-baseline gap-[2cqw] w-full">' +
-          (item.part ? '<span class="shrink-0 leading-tight" style="color:' + pColor + '; font-size:' + activePartPx + 'px; font-weight:' + partWeight + ';">' + escapeHTML(item.part) + '</span>' : '') +
-          '<span class="font-black leading-snug break-keep" style="color:' + st.lyricColor + '; font-size:' + activeLyricPx + 'px;">' + escapeHTML(item.text) + '</span>' +
+          (item.part ? '<span class="shrink-0 leading-tight" style="color:' + pColor + '; font-size:' + activePartCqw + 'cqw; font-weight:' + partWeight + ';">' + escapeHTML(item.part) + '</span>' : '') +
+          '<span class="font-black leading-snug break-keep" style="color:' + st.lyricColor + '; font-size:' + activeLyricCqw + 'cqw;">' + escapeHTML(item.text) + '</span>' +
         '</div>';
       };
 
       const renderUpcoming = (item) => {
         if (item.type === 'SECTION') {
-          return '<div class="w-full opacity-50"><span class="mono font-bold text-amber-400" style="font-size:' + Math.round(nextLyricPx * 0.7) + 'px;">— ' + escapeHTML(item.text) + ' —</span></div>';
+          return '<div class="w-full opacity-50"><span class="mono font-bold text-amber-400" style="font-size:' + (nextLyricCqw * 0.7).toFixed(3) + 'cqw;">— ' + escapeHTML(item.text) + ' —</span></div>';
         }
         const pColor = item.part ? (st.partColors[item.part] || '#39FF14') : '#A1A1AA';
         return '<div class="flex items-baseline gap-[1.8cqw] w-full opacity-45">' +
-          (item.part ? '<span class="shrink-0 leading-tight" style="color:' + pColor + '; font-size:' + nextPartPx + 'px; font-weight:' + partWeight + ';">' + escapeHTML(item.part) + '</span>' : '') +
-          '<span class="font-bold leading-snug text-zinc-200 break-keep" style="font-size:' + nextLyricPx + 'px;">' + escapeHTML(item.text) + '</span>' +
+          (item.part ? '<span class="shrink-0 leading-tight" style="color:' + pColor + '; font-size:' + nextPartCqw + 'cqw; font-weight:' + partWeight + ';">' + escapeHTML(item.part) + '</span>' : '') +
+          '<span class="font-bold leading-snug text-zinc-200 break-keep" style="font-size:' + nextLyricCqw + 'cqw;">' + escapeHTML(item.text) + '</span>' +
         '</div>';
       };
 
       const progressPct = lines.length > 1 ? Math.round(((safeLineIdx + 1) / lines.length) * 100) : 100;
 
       root.innerHTML = '<div class="w-full h-full bg-[#000000] flex flex-col justify-between p-[2.8cqw] ' + mirrorClass + '">' +
-        '<div class="grid grid-cols-[1fr_auto_1fr] items-center border-b border-zinc-800/90 pb-[1.2cqw] gap-2">' +
-          '<div class="mono font-bold text-zinc-500" style="font-size: clamp(14px, 1.4cqw, 26px);">#' + (st.currentSongIndex + 1) + '/' + st.setlist.length + '</div>' +
+        '<div class="grid grid-cols-[1fr_auto_1fr] items-center border-b border-zinc-800/90 pb-[1.2cqw] gap-[1cqw]">' +
+          '<div class="mono font-bold text-zinc-500" style="font-size: 1.4cqw;">#' + (st.currentSongIndex + 1) + '/' + st.setlist.length + '</div>' +
           '<div class="text-center flex items-center justify-center gap-[1cqw] flex-wrap">' +
-            '<span class="font-extrabold text-white" style="font-size: clamp(18px, 2.1cqw, 42px);">' + escapeHTML(song.title) + '</span>' +
-            '<span class="mono font-bold" style="font-size: clamp(14px, 1.5cqw, 28px);">' + metaBadges + '</span>' +
+            '<span class="font-extrabold text-white" style="font-size: 2.1cqw;">' + escapeHTML(song.title) + '</span>' +
+            '<span class="mono font-bold" style="font-size: 1.5cqw;">' + metaBadges + '</span>' +
           '</div>' +
-          '<div class="text-right mono font-extrabold" style="font-size: clamp(16px, 2cqw, 38px); color:' + timerInfo.colorHex + ';">' + (st.showTimerOnMonitor ? timerInfo.text : '') + '</div>' +
+          '<div class="text-right mono font-extrabold" style="font-size: 2cqw; color:' + timerInfo.colorHex + ';">' + (st.showTimerOnMonitor ? timerInfo.text : '') + '</div>' +
         '</div>' +
         '<div class="flex-1 flex flex-col justify-center gap-[2.4cqw] px-[1.5cqw] overflow-hidden">' +
           renderActive(currentItem) +
           (upcomingItems.length > 0 ? '<div class="flex flex-col gap-[1.4cqw] pt-[0.8cqw]">' + upcomingItems.map(renderUpcoming).join('') + '</div>' : '') +
         '</div>' +
-        '<div class="w-full h-[5px] bg-zinc-900 rounded-full overflow-hidden"><div class="h-full bg-cyan-500 transition-all duration-150" style="width:' + progressPct + '%;"></div></div>' +
+        '<div class="w-full h-[0.35cqw] min-h-[3px] bg-zinc-900 rounded-full overflow-hidden"><div class="h-full bg-cyan-500 transition-all duration-150" style="width:' + progressPct + '%;"></div></div>' +
       '</div>';
     }
 
@@ -1293,30 +1279,12 @@
       };
     }
 
-    window.addEventListener('storage', (e) => {
-      if (e.key === 'STAGE_PROMPTER_STATE_V2' && e.newValue) {
-        try {
-          remoteState = JSON.parse(e.newValue);
-          renderExternal();
-        } catch (err) {}
-      }
-    });
-
-    try {
-      const initial = localStorage.getItem('STAGE_PROMPTER_STATE_V2');
-      if (initial) {
-        remoteState = JSON.parse(initial);
-        renderExternal();
-      }
-    } catch (err) {}
-
     setInterval(renderExternal, 100);
   <\/script>
 </body>
 </html>`);
       doc.close();
 
-      // Request fullscreen directly on the chosen screen while user click gesture is active
       try {
         if (targetScr && 'getScreenDetails' in window) {
           const details = await window.getScreenDetails();
@@ -1330,11 +1298,83 @@
         } else {
           await popup.document.documentElement.requestFullscreen();
         }
-      } catch (err) {
-        // Fallback: window is already sized to full screen bounds; double-click or F11 toggles fullscreen
-      }
+      } catch (err) {}
 
       setTimeout(broadcastState, 150);
+    }
+
+    // =========================================================================
+    // TXT FILE IMPORT & NEW PROJECT RESET
+    // =========================================================================
+    function importTxtFile(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        const content = String(e.target.result || '').replace(/\r\n/g, '\n').trim();
+        if (!content) {
+          alert('빈 TXT 파일입니다.');
+          return;
+        }
+
+        const baseFileName = file.name.replace(/\.txt$/i, '');
+
+        // Support multi-song split if lines like "=== 곡 제목 ===" exist
+        const songBlocks = content.split(/^={3,}\s*(.+?)\s*={3,}$/gm);
+        if (songBlocks.length > 1) {
+          const parsedSongs = [];
+          const introText = songBlocks[0].trim();
+          if (introText) {
+            parsedSongs.push({
+              id: 'song-' + Date.now() + '-0',
+              title: baseFileName,
+              key: '',
+              bpm: '',
+              rawLyrics: introText
+            });
+          }
+          for (let i = 1; i < songBlocks.length; i += 2) {
+            const title = (songBlocks[i] || '').trim() || `곡 ${parsedSongs.length + 1}`;
+            const lyrics = (songBlocks[i + 1] || '').trim();
+            if (lyrics) {
+              parsedSongs.push({
+                id: 'song-' + Date.now() + '-' + i,
+                title,
+                key: '',
+                bpm: '',
+                rawLyrics: lyrics
+              });
+            }
+          }
+          if (parsedSongs.length > 0) {
+            state.setlist = parsedSongs;
+            state.currentSongIndex = 0;
+            state.currentLineIndex = 0;
+          }
+        } else {
+          // Single TXT file -> load directly into current song
+          const song = state.setlist[state.currentSongIndex];
+          if (song) {
+            song.title = baseFileName;
+            song.rawLyrics = content;
+            state.currentLineIndex = 0;
+          }
+        }
+
+        renderSetlistPanel();
+        syncInputsFromCurrentSong();
+        renderAllOperatorViews();
+      };
+      reader.readAsText(file, 'UTF-8');
+      event.target.value = '';
+    }
+
+    function resetToNewProject() {
+      state = createFreshInitialState();
+      renderSetlistPanel();
+      renderPartColorsPanel();
+      syncInputsFromCurrentSong();
+      renderAllOperatorViews();
     }
 
     // =========================================================================
@@ -1351,7 +1391,7 @@
 
       const previewEl = document.getElementById('operator-stage-preview');
       if (previewEl) {
-        previewEl.innerHTML = buildStageHTML(state, false);
+        previewEl.innerHTML = buildStageHTML(state);
       }
 
       const counterEl = document.getElementById('preview-line-counter');
@@ -1528,7 +1568,7 @@
 
       const previewEl = document.getElementById('operator-stage-preview');
       if (previewEl && (state.showTimerOnMonitor || state.fullscreenTimer)) {
-        previewEl.innerHTML = buildStageHTML(state, false);
+        previewEl.innerHTML = buildStageHTML(state);
       }
 
       if (state.timerMode === 'COUNTDOWN' && state.timerRunning && state.timerEndTimestamp) {
@@ -1585,10 +1625,10 @@
       document.getElementById('edit-song-bpm').value = song.bpm || '';
       document.getElementById('edit-song-lyrics').value = song.rawLyrics || '';
 
-      document.getElementById('slider-lyric-size').value = state.lyricFontSize;
-      document.getElementById('val-lyric-size').textContent = `${state.lyricFontSize}px`;
-      document.getElementById('slider-part-size').value = state.partFontSize;
-      document.getElementById('val-part-size').textContent = `${state.partFontSize}px`;
+      document.getElementById('slider-lyric-size').value = state.lyricScalePct;
+      document.getElementById('val-lyric-size').textContent = `${state.lyricScalePct}%`;
+      document.getElementById('slider-part-size').value = state.partScalePct;
+      document.getElementById('val-part-size').textContent = `${state.partScalePct}%`;
       document.getElementById('slider-next-lines').value = state.nextLinesCount;
       document.getElementById('val-next-lines').textContent = `${state.nextLinesCount}줄`;
 
@@ -1685,12 +1725,12 @@
     }
 
     function updateDisplaySettings() {
-      state.lyricFontSize = parseInt(document.getElementById('slider-lyric-size').value, 10) || 88;
-      state.partFontSize = parseInt(document.getElementById('slider-part-size').value, 10) || 56;
+      state.lyricScalePct = parseInt(document.getElementById('slider-lyric-size').value, 10) || 100;
+      state.partScalePct = parseInt(document.getElementById('slider-part-size').value, 10) || 100;
       state.nextLinesCount = parseInt(document.getElementById('slider-next-lines').value, 10) || 0;
 
-      document.getElementById('val-lyric-size').textContent = `${state.lyricFontSize}px`;
-      document.getElementById('val-part-size').textContent = `${state.partFontSize}px`;
+      document.getElementById('val-lyric-size').textContent = `${state.lyricScalePct}%`;
+      document.getElementById('val-part-size').textContent = `${state.partScalePct}%`;
       document.getElementById('val-next-lines').textContent = `${state.nextLinesCount}줄`;
       renderAllOperatorViews();
     }
@@ -1724,9 +1764,9 @@
       state.setlist.push({
         id: 'song-' + Date.now(),
         title: `${pad2(num)}. 새로운 곡`,
-        key: 'C Major',
-        bpm: '120',
-        rawLyrics: `[지훈] 새로운 가사 첫 번째 줄\n[민수] 새로운 가사 두 번째 줄`
+        key: '',
+        bpm: '',
+        rawLyrics: `[파트1] 새로운 가사 첫 번째 줄\n[파트2] 새로운 가사 두 번째 줄`
       });
       selectSong(state.setlist.length - 1);
     }
@@ -1801,41 +1841,6 @@
       if (state.currentSongIndex > 0) {
         selectSong(state.currentSongIndex - 1);
       }
-    }
-
-    function exportSetlist() {
-      const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = `stage_prompter_setlist_${new Date().toISOString().slice(0, 10)}.json`;
-      a.click();
-      URL.revokeObjectURL(url);
-    }
-
-    function importSetlist(event) {
-      const file = event.target.files[0];
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = (e) => {
-        try {
-          const imported = JSON.parse(e.target.result);
-          if (imported && Array.isArray(imported.setlist)) {
-            state = { ...state, ...imported };
-            state.timerRunning = false;
-            state.timerEndTimestamp = null;
-            state.timerElapsedStartTimestamp = null;
-            renderSetlistPanel();
-            renderPartColorsPanel();
-            syncInputsFromCurrentSong();
-            renderAllOperatorViews();
-          }
-        } catch (err) {
-          alert('유효하지 않은 JSON 파일입니다.');
-        }
-      };
-      reader.readAsText(file);
-      event.target.value = '';
     }
 
     // Keyboard Mapping: Number Keys (0-9) + Arrow Keys + Escape
