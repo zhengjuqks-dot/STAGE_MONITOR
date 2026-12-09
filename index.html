@@ -34,20 +34,61 @@
     ::-webkit-scrollbar-thumb { background: #2b2b36; border-radius: 2px; }
 
     .console-btn {
-      transition: transform 0.08s ease, background-color 0.14s ease, border-color 0.14s ease;
+      transition: transform 0.08s ease, background-color 0.14s ease, border-color 0.14s ease, box-shadow 0.14s ease;
     }
     .console-btn:hover { transform: translateY(-1px); }
     .console-btn:active { transform: translateY(1px); }
 
     input[type="range"] {
       -webkit-appearance: none; appearance: none;
-      background: #22222b; height: 5px; border-radius: 2px;
-      outline: none; border: 1px solid #2e2e3a;
+      height: 6px; border-radius: 999px; outline: none;
+      border: 1px solid #2e2e3a;
+      --pct: 50%;
+      background: linear-gradient(to right, #06b6d4 0, #06b6d4 var(--pct), #22222b var(--pct), #22222b 100%);
     }
+    input[type="range"]:disabled { opacity: .35; }
     input[type="range"]::-webkit-slider-thumb {
       -webkit-appearance: none; appearance: none;
-      width: 13px; height: 20px; border-radius: 2px;
-      background: #f4f4f5; cursor: pointer; border: 1px solid #09090b;
+      width: 14px; height: 18px; border-radius: 4px;
+      background: #f4f4f6; cursor: pointer; border: 1px solid #09090b;
+      box-shadow: 0 0 0 2px rgba(6,182,212,.0);
+      transition: box-shadow .12s ease;
+    }
+    input[type="range"]:hover::-webkit-slider-thumb,
+    input[type="range"]:focus-visible::-webkit-slider-thumb { box-shadow: 0 0 0 3px rgba(6,182,212,.35); }
+    input[type="range"]::-moz-range-thumb {
+      width: 14px; height: 18px; border-radius: 4px;
+      background: #f4f4f6; cursor: pointer; border: 1px solid #09090b;
+    }
+
+    .num-plain::-webkit-inner-spin-button,
+    .num-plain::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
+    .num-plain { -moz-appearance: textfield; appearance: textfield; user-select: text; }
+
+    .set-card {
+      background: #0b0b0f; border: 1px solid #1c1c25; border-radius: 6px;
+      padding: 10px 12px 12px; display: flex; flex-direction: column; gap: 10px;
+    }
+    .set-label { font-size: 12px; font-weight: 700; color: #e4e4e7; white-space: nowrap; }
+    .set-label small { font-family: 'JetBrains Mono', monospace; font-size: 10px; color: #71717a; margin-left: 4px; font-weight: 600; }
+    .val-badge {
+      display: inline-flex; align-items: center; gap: 1px;
+      background: #09090d; border: 1px solid #242430; border-radius: 4px; padding: 1px 8px;
+    }
+    .val-badge:focus-within { border-color: #06b6d4; }
+    .reset-btn {
+      width: 20px; height: 20px; border-radius: 4px; color: #71717a; font-size: 12px; line-height: 1;
+      display: inline-flex; align-items: center; justify-content: center;
+    }
+    .reset-btn:hover { color: #06b6d4; background: #15151b; }
+
+    .collapse-body { display: grid; grid-template-rows: 1fr; transition: grid-template-rows .18s ease; }
+    .collapse-body > div { overflow: hidden; min-height: 0; }
+    .collapse-body.is-closed { grid-template-rows: 0fr; }
+
+    input[type="number"]::-webkit-inner-spin-button,
+    input[type="number"]::-webkit-outer-spin-button {
+      opacity: 0.45;
     }
 
     .console-module {
@@ -58,7 +99,7 @@
 
     .module-label {
       font-family: 'JetBrains Mono', monospace;
-      font-size: 10.5px; font-weight: 700; letter-spacing: 0.08em;
+      font-size: 11px; font-weight: 700; letter-spacing: 0.06em;
       text-transform: uppercase; color: var(--text-secondary);
     }
   </style>
@@ -66,18 +107,18 @@
 <body class="min-h-screen lg:h-screen lg:overflow-hidden flex flex-col">
 
   <!-- TOP CONSOLE HEADER BAR -->
-  <header class="shrink-0 bg-[#0c0c10] border-b border-[#23232d] px-4 py-1.5 flex flex-wrap items-center justify-between gap-2">
-    <div class="flex items-center gap-3">
-      <div class="flex items-center gap-2 bg-[#15151b] border border-[#282834] px-2.5 py-1 rounded">
+  <header class="shrink-0 bg-[#0c0c10] border-b border-[#23232d] px-4 py-2 flex flex-wrap items-center justify-between gap-2">
+    <div class="flex items-center gap-2.5">
+      <div class="flex items-center gap-2 bg-[#15151b] border border-[#282834] px-3 py-1 rounded">
         <span class="w-2 h-2 rounded-full bg-emerald-400 shadow-[0_0_8px_rgba(16,185,129,0.75)]"></span>
         <span class="mono font-extrabold tracking-wider text-xs text-zinc-100">STAGE PROMPTER PRO</span>
       </div>
-      <span class="px-2 py-0.5 rounded bg-[#15151b] border border-[#23232d] text-zinc-400 mono text-[11px] font-bold">CONSOLE v3.2</span>
-      <span id="active-output-monitor-badge" class="hidden sm:inline-block mono text-[10.5px] font-bold px-2 py-0.5 rounded bg-[#15151b] text-zinc-500 border border-[#23232d]">OUT: 미연결</span>
+      <span class="px-2.5 py-1 rounded bg-[#15151b] border border-[#23232d] text-zinc-400 mono text-[11px] font-bold">CONSOLE v3.4</span>
+      <span id="active-output-monitor-badge" class="hidden sm:inline-block mono text-[11px] font-bold px-2.5 py-1 rounded bg-[#15151b] text-zinc-500 border border-[#23232d]">OUT: 미연결</span>
     </div>
 
     <div class="flex flex-wrap items-center gap-2">
-      <button type="button" onclick="identifyAllMonitors()" class="console-btn h-7 px-3 rounded bg-[#11161e] hover:bg-[#19222e] border border-cyan-500/60 text-cyan-300 font-extrabold text-xs tracking-wide flex items-center gap-1.5">
+      <button type="button" onclick="identifyAllMonitors()" class="console-btn h-8 px-3.5 rounded bg-[#11161e] hover:bg-[#19222e] border border-cyan-500/60 text-cyan-300 font-extrabold text-xs tracking-wide flex items-center gap-1.5">
         <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3">
           <rect x="2" y="3" width="20" height="14" rx="2" />
           <path d="M12 7v6M10 9l2-2" />
@@ -87,261 +128,219 @@
 
       <div class="h-5 w-[1px] bg-[#23232d] mx-0.5 hidden sm:block"></div>
 
-      <button type="button" onclick="toggleMirror()" id="btn-mirror" class="console-btn h-7 px-3 rounded bg-[#15151b] hover:bg-[#1e1e26] border border-[#2b2b36] text-zinc-200 font-bold text-xs">
+      <button type="button" onclick="toggleMirror()" id="btn-mirror" class="console-btn h-8 px-3.5 rounded bg-[#15151b] hover:bg-[#1e1e26] border border-[#2b2b36] text-zinc-200 font-bold text-xs">
         좌우반전: OFF
       </button>
 
-      <label class="console-btn h-7 px-3 rounded bg-[#15151b] hover:bg-[#1e1e26] border border-[#2b2b36] text-zinc-200 font-bold text-xs flex items-center gap-1 cursor-pointer">
+      <label class="console-btn h-8 px-3.5 rounded bg-[#15151b] hover:bg-[#1e1e26] border border-[#2b2b36] text-zinc-200 font-bold text-xs flex items-center gap-1 cursor-pointer">
         <span>TXT 불러오기</span>
         <input type="file" accept=".txt,text/plain" onchange="importTxtFile(event)" class="hidden" />
       </label>
     </div>
   </header>
 
-  <!-- MAIN WORKSPACE CONTAINER -->
-  <main class="flex-1 min-h-0 flex flex-col gap-2 p-2.5 max-w-[1920px] w-full mx-auto">
+  <!-- MAIN WORKSPACE: LEFT 9 COLS (WORKSPACE + CONTROLS) | RIGHT 3 COLS (SETLIST 50% + CUE 50% + TRANSPORT) -->
+  <main class="flex-1 min-h-0 grid grid-cols-1 lg:grid-cols-12 gap-2.5 p-2.5 max-w-[1920px] w-full mx-auto">
 
     <!-- =================================================================== -->
-    <!-- TOP SECTION: 3-COLUMN LAYOUT (RAW LYRICS | 16:9 PREVIEW | CUE BANK) -->
+    <!-- LEFT 9 COLUMNS: TOP (EDITOR + PREVIEW) & BOTTOM (SETTINGS + TIMER)  -->
     <!-- =================================================================== -->
-    <section class="flex-1 min-h-0 grid grid-cols-1 lg:grid-cols-12 gap-2.5 items-stretch">
+    <div class="lg:col-span-9 min-h-0 flex flex-col gap-2.5">
 
-      <!-- 1. LEFT COLUMN (3 COLS): RAW LYRICS EDITOR + TEXT ALIGNMENT BAR -->
-      <div class="lg:col-span-3 console-module p-2.5 flex flex-col gap-2 min-h-0">
-        <textarea id="edit-song-lyrics" oninput="updateCurrentSongLyrics()" placeholder="--- [VERSE 1] ---&#10;[서연] 차가운 바람이 창가를 스칠 때&#10;[지훈] 아무 말 없이 너의 곁을 지켰어&#10;&#10;[민수] 엔터로 빈 줄을 넣으면 화면에도 여백이 생깁니다" class="w-full flex-1 min-h-[180px] bg-[#08080b] border border-[#22222c] rounded p-2.5 text-xs font-medium text-zinc-100 leading-relaxed focus:border-cyan-500 outline-none resize-none mono"></textarea>
+      <!-- TOP WORKSPACE ROW -->
+      <div class="flex-1 min-h-0 grid grid-cols-1 lg:grid-cols-12 gap-2.5 items-stretch">
 
-        <!-- TEXT ALIGNMENT CONTROL BAR -->
-        <div class="shrink-0 bg-[#121218] border border-[#22222c] rounded p-1.5 flex items-center justify-center">
-          <div class="inline-flex rounded overflow-hidden border border-[#2a2a36] bg-[#09090d]">
-            <button type="button" onclick="setTextAlign('left')" id="align-left" title="왼쪽 정렬" class="console-btn w-10 h-8 flex items-center justify-center border-r border-[#2a2a36]">
-              <svg class="w-4 h-4" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round">
-                <line x1="2" y1="3.5" x2="16" y2="3.5" />
-                <line x1="2" y1="7" x2="11" y2="7" />
-                <line x1="2" y1="10.5" x2="15" y2="10.5" />
-                <line x1="2" y1="14" x2="9.5" y2="14" />
-              </svg>
-            </button>
-            <button type="button" onclick="setTextAlign('center')" id="align-center" title="가운데 정렬" class="console-btn w-10 h-8 flex items-center justify-center border-r border-[#2a2a36]">
-              <svg class="w-4 h-4" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round">
-                <line x1="2" y1="3.5" x2="16" y2="3.5" />
-                <line x1="4.5" y1="7" x2="13.5" y2="7" />
-                <line x1="2.5" y1="10.5" x2="15.5" y2="10.5" />
-                <line x1="5" y1="14" x2="13" y2="14" />
-              </svg>
-            </button>
-            <button type="button" onclick="setTextAlign('right')" id="align-right" title="오른쪽 정렬" class="console-btn w-10 h-8 flex items-center justify-center border-r border-[#2a2a36]">
-              <svg class="w-4 h-4" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round">
-                <line x1="2" y1="3.5" x2="16" y2="3.5" />
-                <line x1="7" y1="7" x2="16" y2="7" />
-                <line x1="3" y1="10.5" x2="16" y2="10.5" />
-                <line x1="8.5" y1="14" x2="16" y2="14" />
-              </svg>
-            </button>
-            <button type="button" onclick="setTextAlign('justify')" id="align-justify" title="양쪽 정렬" class="console-btn w-10 h-8 flex items-center justify-center">
-              <svg class="w-4 h-4" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round">
-                <line x1="2" y1="3.5" x2="16" y2="3.5" />
-                <line x1="2" y1="7" x2="16" y2="7" />
-                <line x1="2" y1="10.5" x2="16" y2="10.5" />
-                <line x1="2" y1="14" x2="16" y2="14" />
-              </svg>
-            </button>
+        <!-- 1. RAW LYRICS EDITOR + ALIGNMENT BAR (4 COLS) -->
+        <div class="lg:col-span-4 console-module p-2.5 flex flex-col gap-2 min-h-0">
+          <textarea id="edit-song-lyrics" oninput="updateCurrentSongLyrics()" placeholder="--- [VERSE 1] ---&#10;[서연] 차가운 바람이 창가를 스칠 때&#10;[지훈] 아무 말 없이 너의 곁을 지켰어&#10;&#10;[민수] 엔터로 빈 줄을 넣으면 화면에도 여백이 생깁니다" class="w-full flex-1 min-h-[180px] bg-[#08080b] border border-[#22222c] rounded p-3 text-xs font-medium text-zinc-100 leading-relaxed focus:border-cyan-500 outline-none resize-none mono"></textarea>
+
+          <!-- TEXT ALIGNMENT CONTROL BAR -->
+          <div class="shrink-0 bg-[#121218] border border-[#22222c] rounded p-1.5 flex items-center justify-center">
+            <div class="inline-flex rounded overflow-hidden border border-[#2a2a36] bg-[#09090d]">
+              <button type="button" onclick="setTextAlign('left')" id="align-left" title="왼쪽 정렬" class="console-btn w-10 h-8 flex items-center justify-center border-r border-[#2a2a36]">
+                <svg class="w-4 h-4" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round">
+                  <line x1="2" y1="3.5" x2="16" y2="3.5" />
+                  <line x1="2" y1="7" x2="11" y2="7" />
+                  <line x1="2" y1="10.5" x2="15" y2="10.5" />
+                  <line x1="2" y1="14" x2="9.5" y2="14" />
+                </svg>
+              </button>
+              <button type="button" onclick="setTextAlign('center')" id="align-center" title="가운데 정렬" class="console-btn w-10 h-8 flex items-center justify-center border-r border-[#2a2a36]">
+                <svg class="w-4 h-4" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round">
+                  <line x1="2" y1="3.5" x2="16" y2="3.5" />
+                  <line x1="4.5" y1="7" x2="13.5" y2="7" />
+                  <line x1="2.5" y1="10.5" x2="15.5" y2="10.5" />
+                  <line x1="5" y1="14" x2="13" y2="14" />
+                </svg>
+              </button>
+              <button type="button" onclick="setTextAlign('right')" id="align-right" title="오른쪽 정렬" class="console-btn w-10 h-8 flex items-center justify-center border-r border-[#2a2a36]">
+                <svg class="w-4 h-4" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round">
+                  <line x1="2" y1="3.5" x2="16" y2="3.5" />
+                  <line x1="7" y1="7" x2="16" y2="7" />
+                  <line x1="3" y1="10.5" x2="16" y2="10.5" />
+                  <line x1="8.5" y1="14" x2="16" y2="14" />
+                </svg>
+              </button>
+              <button type="button" onclick="setTextAlign('justify')" id="align-justify" title="양쪽 정렬" class="console-btn w-10 h-8 flex items-center justify-center">
+                <svg class="w-4 h-4" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round">
+                  <line x1="2" y1="3.5" x2="16" y2="3.5" />
+                  <line x1="2" y1="7" x2="16" y2="7" />
+                  <line x1="2" y1="10.5" x2="16" y2="10.5" />
+                  <line x1="2" y1="14" x2="16" y2="14" />
+                </svg>
+              </button>
+            </div>
           </div>
         </div>
-      </div>
 
-      <!-- 2. CENTER COLUMN (6 COLS): 16:9 LIVE STAGE FEED PREVIEW -->
-      <div class="lg:col-span-6 console-module p-1.5 flex items-center justify-center bg-[#09090c] min-h-0 overflow-hidden">
-        <div id="preview-aspect-box" class="h-full max-w-full aspect-video rounded border border-[#23232e] overflow-hidden relative bg-black">
-          <div id="operator-stage-preview" class="w-full h-full relative overflow-hidden bg-black"></div>
-        </div>
-      </div>
-
-      <!-- 3. RIGHT COLUMN (3 COLS): SETLIST + CUE SHEET + TRANSPORT -->
-      <div class="lg:col-span-3 flex flex-col gap-2 justify-between min-h-0">
-
-        <!-- SETLIST BANK -->
-        <div class="console-module p-2.5 flex flex-col gap-1.5 shrink-0">
-          <div class="flex items-center justify-between">
-            <span class="module-label">SETLIST BANK (세트리스트)</span>
-            <button type="button" onclick="addNewSong()" class="console-btn h-5 px-2 rounded bg-emerald-500 hover:bg-emerald-400 text-black font-extrabold text-[10px]">
-              + 곡 추가
-            </button>
+        <!-- 2. 16:9 LIVE STAGE FEED PREVIEW + 4 WHITE CUE BUTTONS (8 COLS) -->
+        <div class="lg:col-span-8 min-h-0 flex flex-col gap-2">
+          <!-- 16:9 Preview Container -->
+          <div class="flex-1 min-h-0 console-module p-2 flex items-center justify-center bg-[#09090c] overflow-hidden">
+            <div id="preview-aspect-box" class="h-full max-w-full aspect-video rounded border border-[#23232e] overflow-hidden relative bg-black">
+              <div id="operator-stage-preview" class="w-full h-full relative overflow-hidden bg-black"></div>
+            </div>
           </div>
-          <div id="setlist-container" class="flex flex-col gap-1 max-h-[68px] overflow-y-auto pr-1"></div>
-        </div>
-
-        <!-- CUE SHEET & LYRIC EDITOR -->
-        <div class="console-module p-2.5 flex-1 min-h-0 flex flex-col gap-1.5">
-          <div class="flex items-center justify-between shrink-0">
-            <span class="module-label">CUE SHEET &amp; LYRIC EDITOR</span>
-            <span class="text-[10px] text-zinc-500">줄 클릭 시 즉시 송출</span>
-          </div>
-
-          <div class="grid grid-cols-12 gap-1.5 shrink-0">
-            <input type="text" id="edit-song-title" oninput="updateCurrentSongMeta()" placeholder="곡 제목" class="col-span-7 h-6 bg-[#09090c] border border-[#2a2a36] rounded px-2 text-[11px] font-bold text-white focus:border-cyan-500 outline-none" />
-            <input type="text" id="edit-song-key" oninput="updateCurrentSongMeta()" placeholder="Key" class="col-span-3 h-6 bg-[#09090c] border border-[#2a2a36] rounded px-2 text-[11px] mono text-cyan-300 focus:border-cyan-500 outline-none" />
-            <input type="text" id="edit-song-bpm" oninput="updateCurrentSongMeta()" placeholder="BPM" class="col-span-2 h-6 bg-[#09090c] border border-[#2a2a36] rounded px-2 text-[11px] mono text-amber-300 focus:border-cyan-500 outline-none" />
-          </div>
-
-          <div id="interactive-lines-list" class="bg-[#08080a] border border-[#23232d] rounded p-1.5 flex-1 min-h-0 overflow-y-auto flex flex-col gap-0.5"></div>
-        </div>
-
-        <!-- TRANSPORT BUTTONS -->
-        <div class="grid grid-cols-4 gap-1.5 shrink-0">
-          <button type="button" onclick="prevSong()" class="console-btn h-7 rounded bg-[#14141b] hover:bg-[#1f1f29] border border-[#2b2b37] font-bold text-[10.5px] text-zinc-200 flex items-center justify-center gap-1">
-            <span class="text-zinc-400">◀</span> [6] 이전 곡
-          </button>
-          <button type="button" onclick="prevLine()" id="btn-prev-line" class="console-btn h-7 rounded bg-[#14141b] hover:bg-[#1f1f29] border border-[#2b2b37] font-bold text-[10.5px] text-zinc-200 flex items-center justify-center gap-1">
-            <span class="text-zinc-400">▲</span> [8] 이전 줄
-          </button>
-          <button type="button" onclick="nextLine()" id="btn-next-line" class="console-btn h-7 rounded bg-cyan-500 hover:bg-cyan-400 text-black font-extrabold text-[10.5px] flex items-center justify-center gap-1">
-            <span>▼</span> [9] 다음 줄
-          </button>
-          <button type="button" onclick="nextSong()" class="console-btn h-7 rounded bg-[#14141b] hover:bg-[#1f1f29] border border-[#2b2b37] font-bold text-[10.5px] text-zinc-200 flex items-center justify-center gap-1">
-            [7] 다음 곡 <span class="text-zinc-400">▶</span>
-          </button>
         </div>
 
       </div>
-    </section>
 
-    <!-- =================================================================== -->
-    <!-- MIDDLE SECTION: CENTERED MASTER CUE STRIP                           -->
-    <!-- =================================================================== -->
-    <section class="shrink-0 bg-[#0a0a0d] border border-[#23232d] rounded-md px-3 py-1.5 flex flex-wrap items-center justify-center gap-2">
-      <span class="module-label mr-1 flex items-center gap-1.5">
-        <span class="w-1.5 h-1.5 bg-cyan-500 inline-block"></span>
-        MASTER CUE
-      </span>
-      <button type="button" onclick="setCueMode('NORMAL')" id="cue-NORMAL" class="console-btn h-7 px-3.5 rounded font-bold text-[11px] border">[1] NORMAL (가사출력)</button>
-      <button type="button" onclick="setCueMode('STOP')" id="cue-STOP" class="console-btn h-7 px-3.5 rounded font-bold text-[11px] border">[2] STOP</button>
-      <button type="button" onclick="setCueMode('TALK')" id="cue-TALK" class="console-btn h-7 px-3.5 rounded font-bold text-[11px] border">[3] TALK / MC</button>
-      <button type="button" onclick="setCueMode('STANDBY')" id="cue-STANDBY" class="console-btn h-7 px-3.5 rounded font-bold text-[11px] border">[4] STANDBY / COUNT</button>
-      <button type="button" onclick="setCueMode('BLACKOUT')" id="cue-BLACKOUT" class="console-btn h-7 px-3.5 rounded font-bold text-[11px] border">[5] BLACKOUT</button>
-    </section>
+      <!-- MASTER CUE STRIP (full width) -->
+      <div class="shrink-0 console-module px-2.5 py-2 flex items-center gap-2.5">
+        <span class="module-label shrink-0 hidden xl:inline-flex items-center gap-1.5"><span class="w-1.5 h-1.5 bg-cyan-400 inline-block"></span>MASTER CUE</span>
+        <div class="flex-1 grid grid-cols-2 sm:grid-cols-4 gap-2">
+          <button type="button" onclick="setCueMode('NORMAL')" id="cue-NORMAL" class="console-btn h-9 rounded-md font-extrabold text-[13px] tracking-tight border transition">1. 가사출력</button>
+          <button type="button" onclick="setCueMode('STOP')" id="cue-STOP" class="console-btn h-9 rounded-md font-extrabold text-[13px] tracking-tight border transition">2. STOP</button>
+          <button type="button" onclick="setCueMode('STANDBY')" id="cue-STANDBY" class="console-btn h-9 rounded-md font-extrabold text-[13px] tracking-tight border transition">3. STANDBY</button>
+          <button type="button" onclick="setCueMode('BLACKOUT')" id="cue-BLACKOUT" class="console-btn h-9 rounded-md font-extrabold text-[13px] tracking-tight border transition">4. BLACK OUT</button>
+        </div>
+      </div>
 
-    <!-- =================================================================== -->
-    <!-- BOTTOM SECTION: TYPOGRAPHY & COLOR (LEFT) + TIMER & OUTPUT (RIGHT)  -->
-    <!-- =================================================================== -->
-    <section class="shrink-0 grid grid-cols-1 lg:grid-cols-12 gap-2.5 items-stretch">
+      <!-- COLLAPSIBLE SETTINGS PANEL -->
+      <div class="shrink-0 console-module">
+        <button type="button" id="settings-toggle" onclick="toggleSettingsPanel()" class="w-full px-3.5 py-2 flex items-center justify-between gap-3 text-left">
+          <span class="flex items-center gap-2 shrink-0">
+            <span id="settings-caret" class="mono text-[11px] text-zinc-400 inline-block transition-transform">▶</span>
+            <span class="module-label">DISPLAY SETTINGS (표시 설정)</span>
+          </span>
+          <span id="settings-summary" class="mono text-[11px] text-zinc-500 truncate"></span>
+        </button>
 
-      <!-- LEFT 10 COLS: 5 SLIDERS -> BOLD & COLOR -> PART COLOR PATCH -->
-      <div class="lg:col-span-9 xl:col-span-10 console-module p-3 flex flex-col justify-between gap-2.5">
+        <div id="settings-body" class="collapse-body is-closed">
+          <div>
+            <div class="px-3 pb-3 flex flex-col gap-2.5">
 
-        <!-- Row 1: 5 Sliders (Lyric Size, Part Size, Letter Spacing, Line Height, Next/Multi Lines) -->
-        <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-5 gap-2">
-          <!-- 1. Lyric Size -->
-          <div class="bg-[#131319] border border-[#22222c] rounded px-3 py-2 flex flex-col gap-1.5">
-            <div class="flex justify-between items-center gap-1 text-xs">
-              <span class="text-zinc-200 font-bold text-[11.5px] truncate">가사 크기 (LYRIC)</span>
-              <span id="val-lyric-size" class="mono text-cyan-400 font-bold bg-black px-1.5 py-0.5 rounded border border-[#23232d] text-[11px] shrink-0">120px</span>
-            </div>
-            <input type="range" id="slider-lyric-size" min="48" max="160" value="120" oninput="updateDisplaySettings()" />
-          </div>
+              <!-- Sliders -->
+              <div class="grid grid-cols-2 xl:grid-cols-5 gap-2.5">
+                <div class="set-card">
+                  <div class="flex items-center justify-between gap-2">
+                    <label for="input-lyric-size" class="set-label">가사 크기<small>LYRIC</small></label>
+                    <div class="flex items-center gap-1">
+                      <span class="val-badge"><input type="number" id="input-lyric-size" min="36" max="220" step="2" value="120" oninput="updateTypographyInputs()" class="num-plain w-10 bg-transparent text-right mono text-[13px] font-extrabold text-cyan-400 outline-none" /><span class="mono text-[11px] font-extrabold text-cyan-400">px</span></span>
+                      <button type="button" class="reset-btn console-btn" title="기본값 (120px)" onclick="resetTypo('input-lyric-size')">↺</button>
+                    </div>
+                  </div>
+                  <input type="range" data-target="input-lyric-size" data-default="120" min="36" max="220" step="2" />
+                </div>
 
-          <!-- 2. Part Size -->
-          <div class="bg-[#131319] border border-[#22222c] rounded px-3 py-2 flex flex-col gap-1.5">
-            <div class="flex justify-between items-center gap-1 text-xs">
-              <span class="text-zinc-200 font-bold text-[11.5px] truncate">사람 이름 크기 (PART)</span>
-              <span id="val-part-size" class="mono text-cyan-400 font-bold bg-black px-1.5 py-0.5 rounded border border-[#23232d] text-[11px] shrink-0">56px</span>
-            </div>
-            <input type="range" id="slider-part-size" min="28" max="110" value="56" oninput="updateDisplaySettings()" />
-          </div>
+                <div class="set-card">
+                  <div class="flex items-center justify-between gap-2">
+                    <label for="input-part-size" class="set-label">사람 이름 크기<small>PART</small></label>
+                    <div class="flex items-center gap-1">
+                      <span class="val-badge"><input type="number" id="input-part-size" min="20" max="150" step="2" value="56" oninput="updateTypographyInputs()" class="num-plain w-9 bg-transparent text-right mono text-[13px] font-extrabold text-cyan-400 outline-none" /><span class="mono text-[11px] font-extrabold text-cyan-400">px</span></span>
+                      <button type="button" class="reset-btn console-btn" title="기본값 (56px)" onclick="resetTypo('input-part-size')">↺</button>
+                    </div>
+                  </div>
+                  <input type="range" data-target="input-part-size" data-default="56" min="20" max="150" step="2" />
+                </div>
 
-          <!-- 3. Letter Spacing -->
-          <div class="bg-[#131319] border border-[#22222c] rounded px-3 py-2 flex flex-col gap-1.5">
-            <div class="flex justify-between items-center gap-1 text-xs">
-              <span class="text-zinc-200 font-bold text-[11.5px] truncate">자간 (LETTER)</span>
-              <span id="val-letter-spacing" class="mono text-cyan-400 font-bold bg-black px-1.5 py-0.5 rounded border border-[#23232d] text-[11px] shrink-0">0.00em</span>
-            </div>
-            <input type="range" id="slider-letter-spacing" min="-5" max="30" value="0" oninput="updateDisplaySettings()" />
-          </div>
+                <div class="set-card">
+                  <div class="flex items-center justify-between gap-2">
+                    <label for="input-letter-spacing" class="set-label">자간<small>LETTER</small></label>
+                    <div class="flex items-center gap-1">
+                      <span class="val-badge"><input type="number" id="input-letter-spacing" min="-0.10" max="0.50" step="0.01" value="0.00" oninput="updateTypographyInputs()" class="num-plain w-12 bg-transparent text-right mono text-[13px] font-extrabold text-cyan-400 outline-none" /><span class="mono text-[11px] font-extrabold text-cyan-400">em</span></span>
+                      <button type="button" class="reset-btn console-btn" title="기본값 (0.00em)" onclick="resetTypo('input-letter-spacing')">↺</button>
+                    </div>
+                  </div>
+                  <input type="range" data-target="input-letter-spacing" data-default="0" min="-0.10" max="0.50" step="0.01" />
+                </div>
 
-          <!-- 4. Line Height -->
-          <div class="bg-[#131319] border border-[#22222c] rounded px-3 py-2 flex flex-col gap-1.5">
-            <div class="flex justify-between items-center gap-1 text-xs">
-              <span class="text-zinc-200 font-bold text-[11.5px] truncate">행간 (LINE)</span>
-              <span id="val-line-height" class="mono text-cyan-400 font-bold bg-black px-1.5 py-0.5 rounded border border-[#23232d] text-[11px] shrink-0">1.28</span>
-            </div>
-            <input type="range" id="slider-line-height" min="100" max="220" value="128" oninput="updateDisplaySettings()" />
-          </div>
+                <div class="set-card">
+                  <div class="flex items-center justify-between gap-2">
+                    <label for="input-line-height" class="set-label">행간<small>LINE</small></label>
+                    <div class="flex items-center gap-1">
+                      <span class="val-badge"><input type="number" id="input-line-height" min="0.80" max="2.50" step="0.05" value="1.28" oninput="updateTypographyInputs()" class="num-plain w-11 bg-transparent text-right mono text-[13px] font-extrabold text-cyan-400 outline-none" /></span>
+                      <button type="button" class="reset-btn console-btn" title="기본값 (1.28)" onclick="resetTypo('input-line-height')">↺</button>
+                    </div>
+                  </div>
+                  <input type="range" data-target="input-line-height" data-default="1.28" min="0.80" max="2.50" step="0.05" />
+                </div>
 
-          <!-- 5. Next Line Preview ON/OFF Toggle + Multi-Line Slider -->
-          <div class="bg-[#131319] border border-[#22222c] rounded px-3 py-2 flex flex-col gap-1.5">
-            <div class="flex justify-between items-center gap-1 text-xs">
-              <div class="flex items-center gap-1 min-w-0">
-                <span id="label-lines-mode" class="text-zinc-200 font-bold text-[11.5px] truncate">다음 줄 미리보기</span>
-                <button type="button" onclick="toggleNextPreviewEnabled()" id="btn-next-preview-toggle" class="console-btn h-4 px-1.5 rounded text-[9.5px] font-extrabold border shrink-0">
-                  ON
-                </button>
+                <div class="set-card col-span-2 xl:col-span-1">
+                  <div class="flex items-center justify-between gap-2">
+                    <div class="flex items-center gap-2">
+                      <span id="label-lines-mode" class="set-label">다음 줄 미리보기</span>
+                      <button type="button" onclick="toggleNextPreviewEnabled()" id="btn-next-preview-toggle" class="console-btn h-5 px-2 rounded text-[10px] font-extrabold border">ON</button>
+                    </div>
+                    <span id="val-next-lines" class="val-badge mono text-[13px] font-extrabold text-cyan-400">2줄</span>
+                  </div>
+                  <input type="range" id="slider-next-lines" min="0" max="4" value="2" oninput="updateLinesSlider()" />
+                </div>
               </div>
-              <span id="val-next-lines" class="mono text-cyan-400 font-bold bg-black px-1.5 py-0.5 rounded border border-[#23232d] text-[11px] shrink-0">2줄</span>
+
+              <!-- Bold + lyric colors + part colors -->
+              <div class="grid grid-cols-1 xl:grid-cols-12 gap-2.5">
+                <div class="xl:col-span-3 set-card !flex-row !items-center !justify-between !py-2">
+                  <span class="set-label">사람 이름 볼드</span>
+                  <button type="button" onclick="togglePartBold()" id="btn-part-bold" class="console-btn h-7 px-3.5 rounded text-xs font-extrabold border">BOLD: ON</button>
+                </div>
+
+                <div class="xl:col-span-4 set-card !flex-row !items-center !justify-between !py-2 gap-2">
+                  <span class="set-label shrink-0">가사 색상</span>
+                  <div class="flex items-center gap-1.5 flex-wrap justify-end">
+                    <button type="button" onclick="setLyricColor('#FFFFFF')" data-lcolor="#FFFFFF" class="console-btn lyric-preset-btn h-7 px-2.5 rounded text-xs font-extrabold border" style="background:#0a0a0d; color:#FFFFFF;">흰색</button>
+                    <button type="button" onclick="setLyricColor('#39FF14')" data-lcolor="#39FF14" class="console-btn lyric-preset-btn h-7 px-2.5 rounded text-xs font-extrabold border" style="background:#0a0a0d; color:#39FF14;">형광그린</button>
+                    <button type="button" onclick="setLyricColor('#FFF01F')" data-lcolor="#FFF01F" class="console-btn lyric-preset-btn h-7 px-2.5 rounded text-xs font-extrabold border" style="background:#0a0a0d; color:#FFF01F;">형광노랑</button>
+                    <button type="button" onclick="setLyricColor('#00E5FF')" data-lcolor="#00E5FF" class="console-btn lyric-preset-btn h-7 px-2.5 rounded text-xs font-extrabold border" style="background:#0a0a0d; color:#00E5FF;">형광스카이</button>
+                  </div>
+                </div>
+
+                <div id="part-colors-card" class="xl:col-span-5 set-card !flex-row !items-center !justify-between !py-2 gap-2">
+                  <span class="set-label shrink-0">이름 색상</span>
+                  <div class="flex items-center gap-1.5 overflow-x-auto" id="part-colors-container"></div>
+                </div>
+              </div>
+
             </div>
-            <input type="range" id="slider-next-lines" min="0" max="6" value="2" oninput="updateDisplaySettings()" />
           </div>
-        </div>
-
-        <!-- Row 2: Bold Toggle + Lyric Color Presets -->
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-2.5">
-          <div class="flex items-center justify-between bg-[#131319] border border-[#22222c] rounded px-4 py-2">
-            <span class="text-xs font-bold text-zinc-200">사람 이름 볼드 (BOLD)</span>
-            <button type="button" onclick="togglePartBold()" id="btn-part-bold" class="console-btn h-7 px-3.5 rounded text-xs font-extrabold border">BOLD: ON</button>
-          </div>
-
-          <div class="flex items-center justify-between bg-[#131319] border border-[#22222c] rounded px-4 py-2 gap-2">
-            <span class="text-xs font-bold text-zinc-200 shrink-0">가사 색상</span>
-            <div class="flex items-center gap-1.5">
-              <button type="button" onclick="setLyricColor('#FFFFFF')" data-lcolor="#FFFFFF" class="console-btn lyric-preset-btn h-7 px-3 rounded text-xs font-extrabold border" style="background:#0a0a0d; color:#FFFFFF;">흰색</button>
-              <button type="button" onclick="setLyricColor('#39FF14')" data-lcolor="#39FF14" class="console-btn lyric-preset-btn h-7 px-3 rounded text-xs font-extrabold border" style="background:#0a0a0d; color:#39FF14;">형광그린</button>
-              <button type="button" onclick="setLyricColor('#FFF01F')" data-lcolor="#FFF01F" class="console-btn lyric-preset-btn h-7 px-3 rounded text-xs font-extrabold border" style="background:#0a0a0d; color:#FFF01F;">형광노랑</button>
-              <button type="button" onclick="setLyricColor('#00E5FF')" data-lcolor="#00E5FF" class="console-btn lyric-preset-btn h-7 px-3 rounded text-xs font-extrabold border" style="background:#0a0a0d; color:#00E5FF;">형광스카이</button>
-            </div>
-          </div>
-        </div>
-
-        <!-- Row 3: Part Color Patch -->
-        <div class="bg-[#131319] border border-[#22222c] rounded px-3.5 py-2.5 flex flex-col gap-2">
-          <div class="flex items-center justify-between">
-            <span class="module-label">PART COLOR PATCH (사람 이름별 색상)</span>
-            <span class="text-[11px] text-zinc-500">[이름] 태그 자동 매핑</span>
-          </div>
-          <div id="part-colors-container" class="flex flex-wrap gap-2"></div>
         </div>
       </div>
 
-      <!-- RIGHT 2 COLS: COMPACT TIMER STACK + STAGE OUTPUT BUTTON -->
-      <div class="lg:col-span-3 xl:col-span-2 flex flex-col gap-1.5 justify-between">
+      <!-- TIMER ROW -->
+      <div class="shrink-0 grid grid-cols-1 lg:grid-cols-12 gap-2.5 items-stretch">
+        <div class="lg:col-span-8 console-module p-2.5 flex flex-col gap-2">
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-1.5">
+            <button type="button" onclick="toggleShowTimer()" id="btn-show-timer" class="console-btn h-8 px-2 rounded text-[11.5px] font-extrabold border truncate">상단 타이머 표시: ON</button>
+            <button type="button" onclick="setTimerMode('CLOCK')" id="tmode-CLOCK" class="console-btn h-8 px-2 rounded text-[11.5px] font-extrabold border truncate">현재시각</button>
+            <button type="button" onclick="setTimerMode('COUNTDOWN')" id="tmode-COUNTDOWN" class="console-btn h-8 px-2 rounded text-[11.5px] font-extrabold border truncate">카운트다운</button>
+            <button type="button" onclick="toggleFullscreenTimer()" id="btn-fs-timer" class="console-btn h-8 px-2 rounded text-[11.5px] font-extrabold border truncate">전체화면 타이머: OFF</button>
+          </div>
 
-        <!-- Monitor Show / Fullscreen Timer Toggles -->
-        <div class="grid grid-cols-2 gap-1.5">
-          <button type="button" onclick="toggleShowTimer()" id="btn-show-timer" class="console-btn h-7 px-2 rounded text-[10.5px] font-extrabold border truncate">모니터 표시: ON</button>
-          <button type="button" onclick="toggleFullscreenTimer()" id="btn-fs-timer" class="console-btn h-7 px-2 rounded text-[10.5px] font-bold border truncate">전체화면 타이머: OFF</button>
-        </div>
+          <div class="bg-[#09090c] border border-[#1c1c25] rounded px-4 py-3 flex flex-wrap items-center justify-center gap-x-4 gap-y-2 min-h-[84px]">
+            <div id="operator-timer-readout" class="flex-1 min-w-[300px] text-center whitespace-nowrap mono text-[36px] font-extrabold text-white tracking-[0.12em] leading-none">15:14:26</div>
 
-        <!-- 3 Stacked Timer Mode Buttons -->
-        <div class="flex flex-col gap-1">
-          <button type="button" onclick="setTimerMode('CLOCK')" id="tmode-CLOCK" class="console-btn h-6 rounded text-[10.5px] font-extrabold border">현재시각 (CLOCK)</button>
-          <button type="button" onclick="setTimerMode('COUNTDOWN')" id="tmode-COUNTDOWN" class="console-btn h-6 rounded text-[10.5px] font-bold border">카운트다운 (REM)</button>
-          <button type="button" onclick="setTimerMode('ELAPSED')" id="tmode-ELAPSED" class="console-btn h-6 rounded text-[10.5px] font-bold border">경과시간 (ELAPSED)</button>
-        </div>
-
-        <!-- Digital Clock / Timer Readout Box -->
-        <div class="bg-[#09090c] border border-[#23232d] rounded px-2.5 py-2 flex flex-col items-center justify-center gap-1">
-          <div id="operator-timer-readout" class="mono text-3xl font-extrabold text-white tracking-wider leading-none">00:00:00</div>
-          <div id="timer-control-bar" class="flex items-center justify-center gap-1 w-full pt-1">
-            <div id="countdown-inputs" class="flex items-center gap-1 bg-[#121217] border border-[#262632] px-1.5 py-0.5 rounded">
-              <input type="number" id="input-cd-min" min="0" max="99" value="3" onchange="updateCountdownPreset()" class="w-8 bg-black border border-[#2e2e3b] rounded py-0.5 text-center mono text-[10.5px] font-bold text-white outline-none" />
-              <span class="mono text-zinc-500 font-bold text-xs">:</span>
-              <input type="number" id="input-cd-sec" min="0" max="59" value="0" onchange="updateCountdownPreset()" class="w-8 bg-black border border-[#2e2e3b] rounded py-0.5 text-center mono text-[10.5px] font-bold text-white outline-none" />
+            <div id="timer-control-bar" class="hidden sm:flex shrink-0 items-center gap-2 bg-[#121218] border border-[#262632] px-3 py-2 rounded-md">
+              <input type="number" id="input-cd-min" min="0" max="99" value="3" onchange="updateCountdownPreset()" class="num-plain w-14 h-11 bg-black border border-[#2e2e3b] focus:border-cyan-500 rounded text-center mono text-[22px] font-extrabold text-white outline-none" />
+              <span class="mono text-zinc-400 font-extrabold text-2xl">:</span>
+              <input type="number" id="input-cd-sec" min="0" max="59" value="0" onchange="updateCountdownPreset()" class="num-plain w-14 h-11 bg-black border border-[#2e2e3b] focus:border-cyan-500 rounded text-center mono text-[22px] font-extrabold text-white outline-none" />
+              <button type="button" onclick="startOrPauseTimer()" id="btn-timer-start" class="console-btn h-11 px-5 rounded-md bg-emerald-500 text-black font-extrabold text-[16px]">START</button>
+              <button type="button" onclick="resetTimer()" id="btn-timer-reset" class="console-btn h-11 px-5 rounded-md bg-[#181820] border border-[#2d2d3a] text-zinc-200 font-bold text-[16px]">RESET</button>
             </div>
-            <button type="button" onclick="startOrPauseTimer()" id="btn-timer-start" class="console-btn h-6 px-2 rounded bg-emerald-500 text-black font-extrabold text-[10.5px]">START</button>
-            <button type="button" onclick="resetTimer()" id="btn-timer-reset" class="console-btn h-6 px-1.5 rounded bg-[#181820] border border-[#2d2d3a] text-zinc-200 font-bold text-[10.5px]">RESET</button>
           </div>
         </div>
 
-        <!-- Stage Output Button -->
-        <button type="button" onclick="openDisplayPickerModal()" class="console-btn py-3 px-3 rounded-md bg-cyan-500 hover:bg-cyan-400 text-black flex flex-col items-center justify-center gap-0.5 shadow-[0_0_20px_rgba(6,182,212,0.28)]">
-          <div class="flex items-center gap-1.5 font-black text-sm">
+        <button type="button" onclick="openDisplayPickerModal()" class="lg:col-span-4 console-btn py-3 px-4 rounded-md bg-[#00A8E8] hover:bg-[#19b8f5] text-black flex flex-col items-center justify-center gap-0.5 shadow-[0_0_20px_rgba(0,168,232,0.25)]">
+          <div class="flex items-center gap-2 font-black text-[14px]">
             <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
               <rect x="2" y="3" width="20" height="14" rx="2" />
               <path d="M8 21h8M12 17v4" />
@@ -350,9 +349,59 @@
           </div>
           <span class="mono font-extrabold text-[10.5px] tracking-wider opacity-85">(STAGE OUTPUT)</span>
         </button>
-
       </div>
-    </section>
+
+    </div>
+
+    <!-- =================================================================== -->
+    <!-- RIGHT 3 COLUMNS: SETLIST (50%) + CUE SHEET (50%) + TRANSPORT        -->
+    <!-- =================================================================== -->
+    <aside class="lg:col-span-3 min-h-0 flex flex-col gap-2.5">
+
+      <!-- TOP HALF (50%): SETLIST BANK -->
+      <div class="console-module p-2.5 flex-1 min-h-0 flex flex-col gap-2">
+        <div class="flex items-center justify-between shrink-0">
+          <span class="module-label">SETLIST BANK (세트리스트)</span>
+          <button type="button" onclick="addNewSong()" class="console-btn h-6 px-2.5 rounded bg-emerald-500 hover:bg-emerald-400 text-black font-extrabold text-[11px]">
+            + 곡 추가
+          </button>
+        </div>
+        <div id="setlist-container" class="bg-[#08080a] border border-[#23232d] rounded p-1.5 flex-1 min-h-0 overflow-y-auto flex flex-col gap-1"></div>
+      </div>
+
+      <!-- BOTTOM HALF (50%): CUE SHEET & LYRIC EDITOR -->
+      <div class="console-module p-2.5 flex-1 min-h-0 flex flex-col gap-2">
+        <div class="flex items-center justify-between shrink-0">
+          <span class="module-label">CUE SHEET &amp; LYRIC EDITOR</span>
+          <span class="text-[10.5px] text-zinc-500">줄 클릭 시 즉시 송출</span>
+        </div>
+
+        <div class="grid grid-cols-12 gap-1.5 shrink-0">
+          <input type="text" id="edit-song-title" oninput="updateCurrentSongMeta()" placeholder="곡 제목" class="col-span-7 h-7 bg-[#09090c] border border-[#2a2a36] rounded px-2 text-xs font-bold text-white focus:border-cyan-500 outline-none" />
+          <input type="text" id="edit-song-key" oninput="updateCurrentSongMeta()" placeholder="Key" class="col-span-3 h-7 bg-[#09090c] border border-[#2a2a36] rounded px-2 text-xs mono text-cyan-300 focus:border-cyan-500 outline-none" />
+          <input type="text" id="edit-song-bpm" oninput="updateCurrentSongMeta()" placeholder="BPM" class="col-span-2 h-7 bg-[#09090c] border border-[#2a2a36] rounded px-2 text-xs mono text-amber-300 focus:border-cyan-500 outline-none" />
+        </div>
+
+        <div id="interactive-lines-list" class="bg-[#08080a] border border-[#23232d] rounded p-1.5 flex-1 min-h-0 overflow-y-auto flex flex-col gap-0.5"></div>
+      </div>
+
+      <!-- TRANSPORT BUTTONS -->
+      <div class="grid grid-cols-4 gap-1.5 shrink-0">
+        <button type="button" onclick="prevSong()" class="console-btn h-8 rounded bg-[#14141b] hover:bg-[#1f1f29] border border-[#2b2b37] font-bold text-[11px] text-zinc-200 flex items-center justify-center gap-1">
+          <span class="text-zinc-400">◀</span> [6] 이전 곡
+        </button>
+        <button type="button" onclick="prevLine()" id="btn-prev-line" class="console-btn h-8 rounded bg-[#14141b] hover:bg-[#1f1f29] border border-[#2b2b37] font-bold text-[11px] text-zinc-200 flex items-center justify-center gap-1">
+          <span class="text-zinc-400">▲</span> [8] 이전 줄
+        </button>
+        <button type="button" onclick="nextLine()" id="btn-next-line" class="console-btn h-8 rounded bg-[#00A8E8] hover:bg-[#19b8f5] text-black font-extrabold text-[11px] flex items-center justify-center gap-1">
+          <span>▼</span> [9] 다음 줄
+        </button>
+        <button type="button" onclick="nextSong()" class="console-btn h-8 rounded bg-[#14141b] hover:bg-[#1f1f29] border border-[#2b2b37] font-bold text-[11px] text-zinc-200 flex items-center justify-center gap-1">
+          [7] 다음 곡 <span class="text-zinc-400">▶</span>
+        </button>
+      </div>
+
+    </aside>
 
   </main>
 
@@ -725,7 +774,6 @@
         result.push({ type: 'LYRIC', part: '', text: trimmed });
       });
 
-      // Trim leading & trailing BLANK items so start/end don't sit on empty rows
       while (result.length > 0 && result[0].type === 'BLANK') result.shift();
       while (result.length > 0 && result[result.length - 1].type === 'BLANK') result.pop();
 
@@ -786,11 +834,7 @@
         return `<div style="width:100%; height:100%; background:#000000;"></div>`;
       }
 
-      if (st.cueMode === 'TALK' || st.cueMode === 'STANDBY') {
-        const isTalk = st.cueMode === 'TALK';
-        const mainText = isTalk ? 'TALK / MC' : 'STANDBY';
-        const mainColor = isTalk ? '#FBBF24' : '#22D3EE';
-        const subText = isTalk ? '멘트 진행 중' : '다음 곡 준비 대기';
+      if (st.cueMode === 'STANDBY') {
         const cueMainPx = (safeW * 0.13).toFixed(2);
         const cueSubPx = (safeW * 0.026).toFixed(2);
         const gapPx = (safeW * 0.015).toFixed(2);
@@ -803,8 +847,8 @@
               <div style="text-align:right; font-family:'JetBrains Mono',monospace; font-weight:700; font-size:${headerTimerPx}px; color:${timerInfo.colorHex};">${st.showTimerOnMonitor ? timerInfo.text : ''}</div>
             </div>
             <div style="flex:1; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:${gapPx}px;">
-              <div style="font-weight:900; color:${mainColor}; font-size:${cueMainPx}px; line-height:1.05; letter-spacing:0.03em;">${mainText}</div>
-              <div style="font-weight:700; color:#a1a1aa; font-size:${cueSubPx}px;">${subText}</div>
+              <div style="font-weight:900; color:#22D3EE; font-size:${cueMainPx}px; line-height:1.05; letter-spacing:0.03em;">STANDBY</div>
+              <div style="font-weight:700; color:#a1a1aa; font-size:${cueSubPx}px;">다음 곡 준비 대기</div>
             </div>
             <div style="height:${(safeW * 0.01).toFixed(2)}px;"></div>
           </div>
@@ -834,7 +878,6 @@
       const nextPartPx = (activePartPx * 0.65).toFixed(2);
       const partWeight = st.partBold ? '900' : '400';
 
-      // Typography Letter-Spacing & Line-Height
       const letterSpVal = Number(st.letterSpacingEm !== undefined ? st.letterSpacingEm : 0).toFixed(2);
       const lineHVal = Number(st.lineHeightVal !== undefined ? st.lineHeightVal : 1.28).toFixed(2);
       const lineScaleFactor = Math.max(0.5, Number(lineHVal) / 1.28);
@@ -846,7 +889,6 @@
       const upcomingPadTop = (safeW * 0.008 * lineScaleFactor).toFixed(2);
       const bodyPadX = (safeW * 0.015).toFixed(2);
 
-      // Alignment mapping
       const align = st.textAlign || 'left';
       let justifyVal = 'flex-start';
       let textAlignVal = 'left';
@@ -868,7 +910,7 @@
 
       const renderActiveRow = (item) => {
         if (item.type === 'BLANK') {
-          const blankH = (Number(activeLyricPx) * 0.75 * lineScaleFactor).toFixed(2);
+          const blankH = (Number(activeLyricPx) * 0.78 * lineScaleFactor).toFixed(2);
           return `<div style="width:100%; height:${blankH}px; flex-shrink:0;" aria-hidden="true"></div>`;
         }
         if (item.type === 'SECTION') {
@@ -892,7 +934,7 @@
 
       const renderUpcomingRow = (item) => {
         if (item.type === 'BLANK') {
-          const blankH = (Number(nextLyricPx) * 0.75 * lineScaleFactor).toFixed(2);
+          const blankH = (Number(nextLyricPx) * 0.78 * lineScaleFactor).toFixed(2);
           return `<div style="width:100%; height:${blankH}px; flex-shrink:0;" aria-hidden="true"></div>`;
         }
         if (item.type === 'SECTION') {
@@ -912,14 +954,12 @@
         `;
       };
 
-      // Mode Branch: Next-Line Preview ON vs OFF (Multi-line block mode)
       const isPreviewOn = st.nextPreviewEnabled !== false;
       let centerStageHTML = '';
       let progressPct = 100;
 
       if (isPreviewOn) {
         const currentItem = lines[safeLineIdx];
-        // Collect upcoming items counting actual non-blank lines up to nextLinesCount, while keeping BLANK gaps between them
         const targetNext = st.nextLinesCount || 0;
         const upcomingItems = [];
         let nonBlankSeen = 0;
@@ -934,7 +974,6 @@
         `;
         progressPct = lines.length > 1 ? Math.round(((safeLineIdx + 1) / lines.length) * 100) : 100;
       } else {
-        // Multi-line block mode: collect N non-blank lines while preserving BLANK spacers inside the block
         const blockCount = Math.max(1, Number(st.multiLinesCount) || 4);
         const activeItems = [];
         let nonBlankSeen = 0;
@@ -945,7 +984,6 @@
           lastTakenIdx = i;
           if (lines[i].type !== 'BLANK') nonBlankSeen++;
         }
-        // Remove any trailing blank item at the end of a page block
         while (activeItems.length > 0 && activeItems[activeItems.length - 1].type === 'BLANK') {
           activeItems.pop();
         }
@@ -989,7 +1027,7 @@
     };
 
     // =========================================================================
-    // EXTERNAL STAGE WINDOW LAUNCH & SYNC (FRESH POPUP + OPENER RENDERER)
+    // EXTERNAL STAGE WINDOW LAUNCH & SYNC
     // =========================================================================
     let stageWindowRef = null;
     const syncChannel = ('BroadcastChannel' in window)
@@ -1035,11 +1073,11 @@
         } catch (e) {}
         if (outBadge) {
           outBadge.textContent = `OUT: ${targetScr.index}번 모니터`;
-          outBadge.className = 'hidden sm:inline-block mono text-[10.5px] font-bold px-2 py-0.5 rounded bg-cyan-500/15 text-cyan-300 border border-cyan-500/40';
+          outBadge.className = 'hidden sm:inline-block mono text-[11px] font-bold px-2.5 py-1 rounded bg-cyan-500/15 text-cyan-300 border border-cyan-500/40';
         }
       } else if (outBadge) {
         outBadge.textContent = 'OUT: 연결됨';
-        outBadge.className = 'hidden sm:inline-block mono text-[10.5px] font-bold px-2 py-0.5 rounded bg-cyan-500/15 text-cyan-300 border border-cyan-500/40';
+        outBadge.className = 'hidden sm:inline-block mono text-[11px] font-bold px-2.5 py-1 rounded bg-cyan-500/15 text-cyan-300 border border-cyan-500/40';
       }
 
       const doc = popup.document;
@@ -1210,7 +1248,6 @@
 
       renderPreviewBox();
 
-      // Update Next Preview Toggle & Slider UI
       const isPreviewOn = window.state.nextPreviewEnabled !== false;
       const labelLinesMode = document.getElementById('label-lines-mode');
       const btnNextToggle = document.getElementById('btn-next-preview-toggle');
@@ -1223,7 +1260,7 @@
         if (isPreviewOn) {
           labelLinesMode.textContent = '다음 줄 미리보기';
           btnNextToggle.textContent = 'ON';
-          btnNextToggle.className = 'console-btn h-4 px-1.5 rounded text-[9.5px] font-extrabold border border-emerald-400 bg-emerald-500 text-black shrink-0';
+          btnNextToggle.className = 'console-btn h-5 px-2 rounded text-[10px] font-extrabold border border-emerald-400 bg-emerald-500 text-black';
           sliderNext.min = 0;
           sliderNext.max = 4;
           sliderNext.value = window.state.nextLinesCount;
@@ -1233,7 +1270,7 @@
         } else {
           labelLinesMode.textContent = '동시 표시 줄 수';
           btnNextToggle.textContent = 'OFF';
-          btnNextToggle.className = 'console-btn h-4 px-1.5 rounded text-[9.5px] font-bold border border-[#2e2e3c] bg-[#1a1a22] text-zinc-400 shrink-0';
+          btnNextToggle.className = 'console-btn h-5 px-2 rounded text-[10px] font-bold border border-[#2e2e3c] bg-[#1a1a22] text-zinc-400';
           sliderNext.min = 1;
           sliderNext.max = 8;
           sliderNext.value = window.state.multiLinesCount;
@@ -1243,42 +1280,37 @@
         }
       }
 
-      // Update Text Alignment Buttons
       ['left', 'center', 'right', 'justify'].forEach((al, idx) => {
         const btn = document.getElementById(`align-${al}`);
         if (!btn) return;
         const borderCls = idx < 3 ? 'border-r border-[#2a2a36]' : '';
         const isActive = (window.state.textAlign || 'left') === al;
         btn.className = isActive
-          ? `console-btn w-10 h-8 flex items-center justify-center bg-cyan-500 text-black font-bold ${borderCls}`
+          ? `console-btn w-10 h-8 flex items-center justify-center bg-[#00A8E8] text-black font-bold ${borderCls}`
           : `console-btn w-10 h-8 flex items-center justify-center bg-[#09090d] text-zinc-400 hover:bg-[#171720] hover:text-zinc-100 ${borderCls}`;
       });
 
-      const cueModes = ['NORMAL', 'STOP', 'TALK', 'STANDBY', 'BLACKOUT'];
+      const cueModes = ['NORMAL', 'STOP', 'STANDBY', 'BLACKOUT'];
       cueModes.forEach((m) => {
         const btn = document.getElementById(`cue-${m}`);
         if (!btn) return;
         const active = window.state.cueMode === m;
-        if (m === 'STOP') {
+        if (m === 'NORMAL') {
           btn.className = active
-            ? 'console-btn h-7 px-3.5 rounded font-extrabold text-[11px] border border-[#CC0000] bg-[#CC0000] text-white'
-            : 'console-btn h-7 px-3.5 rounded font-bold text-[11px] border border-[#2b2b37] bg-[#15151b] text-[#e52222] hover:border-[#CC0000]';
-        } else if (m === 'NORMAL') {
+            ? 'console-btn h-9 rounded-md font-extrabold text-[13px] tracking-tight border-2 border-[#0055AA] bg-white text-[#004499] shadow-[0_0_12px_rgba(255,255,255,0.28)]'
+            : 'console-btn h-9 rounded-md font-extrabold text-[13px] tracking-tight border border-zinc-400 bg-zinc-200/90 text-[#003366] opacity-75 hover:opacity-100';
+        } else if (m === 'STOP') {
           btn.className = active
-            ? 'console-btn h-7 px-3.5 rounded font-extrabold text-[11px] border border-emerald-400 bg-emerald-500 text-black'
-            : 'console-btn h-7 px-3.5 rounded font-bold text-[11px] border border-[#2b2b37] bg-[#15151b] text-zinc-300 hover:bg-[#1e1e26]';
-        } else if (m === 'TALK') {
-          btn.className = active
-            ? 'console-btn h-7 px-3.5 rounded font-extrabold text-[11px] border border-amber-300 bg-amber-500 text-black'
-            : 'console-btn h-7 px-3.5 rounded font-bold text-[11px] border border-[#2b2b37] bg-[#15151b] text-amber-400 hover:bg-[#1e1e26]';
+            ? 'console-btn h-9 rounded-md font-extrabold text-[13px] tracking-tight border-2 border-[#CC0000] bg-white text-[#CC0000] shadow-[0_0_12px_rgba(204,0,0,0.4)]'
+            : 'console-btn h-9 rounded-md font-extrabold text-[13px] tracking-tight border border-zinc-400 bg-zinc-200/90 text-[#AA0000] opacity-75 hover:opacity-100';
         } else if (m === 'STANDBY') {
           btn.className = active
-            ? 'console-btn h-7 px-3.5 rounded font-extrabold text-[11px] border border-cyan-300 bg-cyan-500 text-black'
-            : 'console-btn h-7 px-3.5 rounded font-bold text-[11px] border border-[#2b2b37] bg-[#15151b] text-cyan-400 hover:bg-[#1e1e26]';
+            ? 'console-btn h-9 rounded-md font-extrabold text-[13px] tracking-tight border-2 border-[#0088CC] bg-white text-[#0066AA] shadow-[0_0_12px_rgba(0,168,232,0.35)]'
+            : 'console-btn h-9 rounded-md font-extrabold text-[13px] tracking-tight border border-zinc-400 bg-zinc-200/90 text-[#005588] opacity-75 hover:opacity-100';
         } else {
           btn.className = active
-            ? 'console-btn h-7 px-3.5 rounded font-extrabold text-[11px] border border-zinc-300 bg-zinc-700 text-white'
-            : 'console-btn h-7 px-3.5 rounded font-bold text-[11px] border border-[#2b2b37] bg-[#15151b] text-zinc-400 hover:bg-[#1e1e26]';
+            ? 'console-btn h-9 rounded-md font-extrabold text-[13px] tracking-tight border-2 border-zinc-900 bg-white text-black shadow-[0_0_12px_rgba(255,255,255,0.28)]'
+            : 'console-btn h-9 rounded-md font-extrabold text-[13px] tracking-tight border border-zinc-400 bg-zinc-200/90 text-zinc-900 opacity-75 hover:opacity-100';
         }
       });
 
@@ -1286,56 +1318,64 @@
       if (btnMirror) {
         btnMirror.textContent = `좌우반전: ${window.state.mirror ? 'ON' : 'OFF'}`;
         btnMirror.className = window.state.mirror
-          ? 'console-btn h-7 px-3 rounded bg-cyan-500 text-black font-extrabold text-xs'
-          : 'console-btn h-7 px-3 rounded bg-[#15151b] hover:bg-[#1e1e26] border border-[#2b2b36] text-zinc-200 font-bold text-xs';
+          ? 'console-btn h-8 px-3.5 rounded bg-cyan-500 text-black font-extrabold text-xs'
+          : 'console-btn h-8 px-3.5 rounded bg-[#15151b] hover:bg-[#1e1e26] border border-[#2b2b36] text-zinc-200 font-bold text-xs';
       }
 
       const btnShowTimer = document.getElementById('btn-show-timer');
       if (btnShowTimer) {
-        btnShowTimer.textContent = `모니터 표시: ${window.state.showTimerOnMonitor ? 'ON' : 'OFF'}`;
+        btnShowTimer.textContent = `상단 타이머 표시: ${window.state.showTimerOnMonitor ? 'ON' : 'OFF'}`;
         btnShowTimer.className = window.state.showTimerOnMonitor
-          ? 'console-btn h-7 px-2 rounded text-[10.5px] font-extrabold border border-emerald-400 bg-emerald-500 text-black truncate'
-          : 'console-btn h-7 px-2 rounded text-[10.5px] font-bold border border-[#2b2b37] bg-[#16161d] text-zinc-400 truncate';
+          ? 'console-btn h-8 px-2 rounded text-[11.5px] font-extrabold border border-emerald-400 bg-emerald-500 text-black truncate'
+          : 'console-btn h-8 px-2 rounded text-[11.5px] font-bold border border-[#2b2b37] bg-[#16161d] text-zinc-400 truncate';
       }
 
       const btnFsTimer = document.getElementById('btn-fs-timer');
       if (btnFsTimer) {
         btnFsTimer.textContent = `전체화면 타이머: ${window.state.fullscreenTimer ? 'ON' : 'OFF'}`;
         btnFsTimer.className = window.state.fullscreenTimer
-          ? 'console-btn h-7 px-2 rounded text-[10.5px] font-extrabold border border-amber-300 bg-amber-500 text-black truncate'
-          : 'console-btn h-7 px-2 rounded text-[10.5px] font-bold border border-[#2b2b37] bg-[#16161d] text-zinc-400 truncate';
+          ? 'console-btn h-8 px-2 rounded text-[11.5px] font-extrabold border border-amber-300 bg-amber-500 text-black truncate'
+          : 'console-btn h-8 px-2 rounded text-[11.5px] font-bold border border-[#2b2b37] bg-[#16161d] text-zinc-400 truncate';
       }
 
-      ['CLOCK', 'COUNTDOWN', 'ELAPSED'].forEach((tm) => {
-        const b = document.getElementById(`tmode-${tm}`);
-        if (!b) return;
-        b.className = window.state.timerMode === tm
-          ? 'console-btn h-6 rounded text-[10.5px] font-extrabold border border-cyan-400 bg-cyan-500 text-black'
-          : 'console-btn h-6 rounded text-[10.5px] font-bold border border-[#2b2b37] bg-[#15151b] text-zinc-400 hover:bg-[#1e1e26]';
-      });
+      const btnClock = document.getElementById('tmode-CLOCK');
+      if (btnClock) {
+        btnClock.className = window.state.timerMode === 'CLOCK'
+          ? 'console-btn h-8 px-2 rounded text-[11.5px] font-extrabold border border-cyan-400 bg-[#00A8E8] text-black truncate'
+          : 'console-btn h-8 px-2 rounded text-[11.5px] font-bold border border-[#2b2b37] bg-[#15151b] text-zinc-400 hover:bg-[#1e1e26] truncate';
+      }
+
+      const btnCd = document.getElementById('tmode-COUNTDOWN');
+      if (btnCd) {
+        btnCd.className = window.state.timerMode === 'COUNTDOWN'
+          ? 'console-btn h-8 px-2 rounded text-[11.5px] font-extrabold border border-cyan-400 bg-[#00A8E8] text-black truncate'
+          : 'console-btn h-8 px-2 rounded text-[11.5px] font-bold border border-[#2b2b37] bg-[#15151b] text-zinc-400 hover:bg-[#1e1e26] truncate';
+      }
 
       const controlBar = document.getElementById('timer-control-bar');
-      const cdInputs = document.getElementById('countdown-inputs');
       if (controlBar) {
-        controlBar.style.display = window.state.timerMode === 'CLOCK' ? 'none' : 'flex';
-      }
-      if (cdInputs) {
-        cdInputs.style.display = window.state.timerMode === 'COUNTDOWN' ? 'flex' : 'none';
+        if (window.state.timerMode === 'COUNTDOWN') {
+          controlBar.classList.remove('hidden');
+          controlBar.classList.add('flex');
+        } else {
+          controlBar.classList.add('hidden');
+          controlBar.classList.remove('flex');
+        }
       }
 
       const btnStart = document.getElementById('btn-timer-start');
       if (btnStart) {
         btnStart.textContent = window.state.timerRunning ? 'PAUSE' : 'START';
         btnStart.className = window.state.timerRunning
-          ? 'console-btn h-6 px-2 rounded bg-amber-500 hover:bg-amber-400 text-black font-extrabold text-[10.5px]'
-          : 'console-btn h-6 px-2 rounded bg-emerald-500 hover:bg-emerald-400 text-black font-extrabold text-[10.5px]';
+          ? 'console-btn h-11 px-5 rounded-md bg-amber-500 hover:bg-amber-400 text-black font-extrabold text-[16px]'
+          : 'console-btn h-11 px-5 rounded-md bg-emerald-500 hover:bg-emerald-400 text-black font-extrabold text-[16px]';
       }
 
       const btnPartBold = document.getElementById('btn-part-bold');
       if (btnPartBold) {
         btnPartBold.textContent = window.state.partBold ? 'BOLD: ON' : 'REGULAR';
         btnPartBold.className = window.state.partBold
-          ? 'console-btn h-7 px-3.5 rounded text-xs font-extrabold border border-cyan-400 bg-cyan-500 text-black'
+          ? 'console-btn h-7 px-3.5 rounded text-xs font-extrabold border border-cyan-400 bg-[#00A8E8] text-black'
           : 'console-btn h-7 px-3.5 rounded text-xs font-bold border border-[#2b2b37] bg-[#181820] text-zinc-300';
       }
 
@@ -1373,7 +1413,7 @@
 
           if (item.type === 'BLANK') {
             return `
-              <div onclick="jumpToLine(${idx})" id="cue-row-${idx}" class="px-2 py-0.5 rounded cursor-pointer text-[10px] mono text-zinc-600 italic ${rowBg}">
+              <div onclick="jumpToLine(${idx})" id="cue-row-${idx}" class="px-2 py-0.5 rounded cursor-pointer text-[10.5px] mono text-zinc-600 italic ${rowBg}">
                 <span class="text-zinc-600 mr-1.5">${pad2(idx + 1)}</span> ↵ (빈 줄 여백)
               </div>
             `;
@@ -1412,7 +1452,7 @@
       const outBadge = document.getElementById('active-output-monitor-badge');
       if (outBadge && (!stageWindowRef || stageWindowRef.closed)) {
         outBadge.textContent = 'OUT: 미연결';
-        outBadge.className = 'hidden sm:inline-block mono text-[10.5px] font-bold px-2 py-0.5 rounded bg-[#15151b] text-zinc-500 border border-[#23232d]';
+        outBadge.className = 'hidden sm:inline-block mono text-[11px] font-bold px-2.5 py-1 rounded bg-[#15151b] text-zinc-500 border border-[#23232d]';
       }
 
       const opReadout = document.getElementById('operator-timer-readout');
@@ -1441,32 +1481,49 @@
       container.innerHTML = window.state.setlist.map((song, idx) => {
         const active = idx === window.state.currentSongIndex;
         return `
-          <div onclick="selectSong(${idx})" class="flex items-center justify-between px-2 py-1 rounded cursor-pointer border transition ${active ? 'bg-cyan-500/15 border-cyan-500/70 text-white' : 'bg-[#131319] border-[#22222c] text-zinc-300 hover:bg-[#1a1a22]'}">
+          <div onclick="selectSong(${idx})" id="setlist-row-${idx}" class="flex items-center justify-between px-2.5 py-1.5 rounded cursor-pointer border transition shrink-0 ${active ? 'bg-cyan-500/15 border-cyan-500/70 text-white' : 'bg-[#131319] border-[#22222c] text-zinc-300 hover:bg-[#1a1a22]'}">
             <div class="flex items-center gap-2 truncate">
-              <span class="mono text-[10.5px] font-extrabold ${active ? 'text-cyan-400' : 'text-zinc-500'}">#${pad2(idx + 1)}</span>
-              <span class="text-[11px] font-bold truncate">${escapeHTML(song.title)}</span>
+              <span class="mono text-[11px] font-extrabold ${active ? 'text-cyan-400' : 'text-zinc-500'}">#${pad2(idx + 1)}</span>
+              <span class="text-xs font-bold truncate">${escapeHTML(song.title)}</span>
             </div>
             <div class="flex items-center gap-1 shrink-0">
-              ${song.bpm ? `<span class="mono text-[9.5px] px-1.5 py-0.5 rounded bg-black border border-[#24242f] text-amber-400">${escapeHTML(song.bpm)}</span>` : ''}
+              ${song.bpm ? `<span class="mono text-[10px] px-1.5 py-0.5 rounded bg-black border border-[#24242f] text-amber-400">${escapeHTML(song.bpm)}</span>` : ''}
               ${window.state.setlist.length > 1 ? `<button type="button" onclick="deleteSong(event, ${idx})" class="w-4 h-4 rounded bg-[#1d1d26] hover:bg-red-900 text-zinc-400 hover:text-white text-[9px] font-bold flex items-center justify-center">✕</button>` : ''}
             </div>
           </div>
         `;
       }).join('');
+
+      const activeSongRow = document.getElementById(`setlist-row-${window.state.currentSongIndex}`);
+      if (activeSongRow) {
+        activeSongRow.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+      }
     }
 
+    let _partPanelSig = null;
     function renderPartColorsPanel() {
       const container = document.getElementById('part-colors-container');
       if (!container) return;
-      const entries = Object.entries(window.state.partColors);
-      if (entries.length === 0) {
-        container.innerHTML = `<span class="text-xs text-zinc-500">가사에 [이름] 형식을 입력하면 자동 추가됩니다.</span>`;
-        return;
-      }
+      const card = document.getElementById('part-colors-card');
+
+      // 현재 곡 가사에 실제로 등장하는 이름만 표시
+      const song = window.state.setlist[window.state.currentSongIndex];
+      const names = [];
+      parseLyrics(song ? song.rawLyrics : '').forEach((item) => {
+        if (item.type === 'LYRIC' && item.part && !names.includes(item.part)) names.push(item.part);
+      });
+      const entries = names.map((n) => [n, window.state.partColors[n] || '#39FF14']);
+
+      if (card) card.style.display = entries.length ? '' : 'none';
+
+      const sig = JSON.stringify(entries);
+      if (sig === _partPanelSig) return; // 변화 없으면 다시 그리지 않음(색상 선택창 유지)
+      _partPanelSig = sig;
+
       container.innerHTML = entries.map(([name, color]) => `
-        <label class="console-btn flex items-center gap-1.5 bg-[#0b0b0f] border border-[#272733] rounded px-3 py-1 cursor-pointer hover:border-zinc-500">
+        <label class="console-btn flex items-center gap-1.5 bg-[#0b0b0f] border border-[#272733] rounded px-2.5 py-1 cursor-pointer hover:border-zinc-500 shrink-0">
           <input type="color" value="${color}" onchange="changePartColor('${escapeHTML(name)}', this.value)" class="w-3 h-3 bg-transparent border-0 cursor-pointer" />
-          <span class="text-xs font-extrabold" style="color:${color};">${escapeHTML(name)}</span>
+          <span class="text-[11px] font-extrabold" style="color:${color};">${escapeHTML(name)}</span>
         </label>
       `).join('');
     }
@@ -1479,23 +1536,41 @@
       document.getElementById('edit-song-bpm').value = song.bpm || '';
       document.getElementById('edit-song-lyrics').value = song.rawLyrics || '';
 
-      document.getElementById('slider-lyric-size').value = window.state.lyricSizePx;
-      document.getElementById('val-lyric-size').textContent = `${window.state.lyricSizePx}px`;
-      document.getElementById('slider-part-size').value = window.state.partSizePx;
-      document.getElementById('val-part-size').textContent = `${window.state.partSizePx}px`;
-
-      const rawLetter = Math.round((window.state.letterSpacingEm || 0) * 100);
-      document.getElementById('slider-letter-spacing').value = rawLetter;
-      document.getElementById('val-letter-spacing').textContent = `${(rawLetter / 100).toFixed(2)}em`;
-
-      const rawLine = Math.round((window.state.lineHeightVal || 1.28) * 100);
-      document.getElementById('slider-line-height').value = rawLine;
-      document.getElementById('val-line-height').textContent = `${(rawLine / 100).toFixed(2)}`;
+      document.getElementById('input-lyric-size').value = window.state.lyricSizePx;
+      document.getElementById('input-part-size').value = window.state.partSizePx;
+      document.getElementById('input-letter-spacing').value = Number(window.state.letterSpacingEm || 0).toFixed(2);
+      document.getElementById('input-line-height').value = Number(window.state.lineHeightVal || 1.28).toFixed(2);
 
       const mins = Math.floor(window.state.countdownPresetSec / 60);
       const secs = window.state.countdownPresetSec % 60;
       document.getElementById('input-cd-min').value = mins;
       document.getElementById('input-cd-sec').value = secs;
+    }
+
+    function updateTypographyInputs() {
+      const lSize = parseInt(document.getElementById('input-lyric-size').value, 10);
+      if (!isNaN(lSize) && lSize >= 20 && lSize <= 300) window.state.lyricSizePx = lSize;
+
+      const pSize = parseInt(document.getElementById('input-part-size').value, 10);
+      if (!isNaN(pSize) && pSize >= 12 && pSize <= 200) window.state.partSizePx = pSize;
+
+      const lSpace = parseFloat(document.getElementById('input-letter-spacing').value);
+      if (!isNaN(lSpace) && lSpace >= -0.2 && lSpace <= 1.0) window.state.letterSpacingEm = lSpace;
+
+      const lHeight = parseFloat(document.getElementById('input-line-height').value);
+      if (!isNaN(lHeight) && lHeight >= 0.5 && lHeight <= 3.0) window.state.lineHeightVal = lHeight;
+
+      renderAllOperatorViews();
+    }
+
+    function updateLinesSlider() {
+      const sliderVal = parseInt(document.getElementById('slider-next-lines').value, 10);
+      if (window.state.nextPreviewEnabled !== false) {
+        window.state.nextLinesCount = isNaN(sliderVal) ? 2 : sliderVal;
+      } else {
+        window.state.multiLinesCount = Math.max(1, isNaN(sliderVal) ? 4 : sliderVal);
+      }
+      renderAllOperatorViews();
     }
 
     function toggleNextPreviewEnabled() {
@@ -1515,7 +1590,6 @@
       window.state.timerEndTimestamp = null;
       window.state.timerElapsedStartTimestamp = null;
       if (mode === 'COUNTDOWN') window.state.timerRemainingSec = window.state.countdownPresetSec;
-      else if (mode === 'ELAPSED') window.state.timerElapsedBaseSec = 0;
       renderAllOperatorViews();
     }
 
@@ -1541,16 +1615,6 @@
           window.state.timerEndTimestamp = now + window.state.timerRemainingSec * 1000;
           window.state.timerRunning = true;
         }
-      } else if (window.state.timerMode === 'ELAPSED') {
-        if (window.state.timerRunning) {
-          const diffMs = Math.max(0, now - (window.state.timerElapsedStartTimestamp || now));
-          window.state.timerElapsedBaseSec += Math.floor(diffMs / 1000);
-          window.state.timerElapsedStartTimestamp = null;
-          window.state.timerRunning = false;
-        } else {
-          window.state.timerElapsedStartTimestamp = now;
-          window.state.timerRunning = true;
-        }
       }
       renderAllOperatorViews();
     }
@@ -1558,33 +1622,7 @@
     function resetTimer() {
       window.state.timerRunning = false;
       window.state.timerEndTimestamp = null;
-      window.state.timerElapsedStartTimestamp = null;
       if (window.state.timerMode === 'COUNTDOWN') window.state.timerRemainingSec = window.state.countdownPresetSec;
-      else if (window.state.timerMode === 'ELAPSED') window.state.timerElapsedBaseSec = 0;
-      renderAllOperatorViews();
-    }
-
-    function updateDisplaySettings() {
-      window.state.lyricSizePx = parseInt(document.getElementById('slider-lyric-size').value, 10) || 120;
-      window.state.partSizePx = parseInt(document.getElementById('slider-part-size').value, 10) || 56;
-
-      const rawLetter = parseInt(document.getElementById('slider-letter-spacing').value, 10);
-      window.state.letterSpacingEm = isNaN(rawLetter) ? 0 : (rawLetter / 100);
-
-      const rawLine = parseInt(document.getElementById('slider-line-height').value, 10);
-      window.state.lineHeightVal = isNaN(rawLine) ? 1.28 : (rawLine / 100);
-
-      const sliderVal = parseInt(document.getElementById('slider-next-lines').value, 10);
-      if (window.state.nextPreviewEnabled !== false) {
-        window.state.nextLinesCount = isNaN(sliderVal) ? 2 : sliderVal;
-      } else {
-        window.state.multiLinesCount = Math.max(1, isNaN(sliderVal) ? 4 : sliderVal);
-      }
-
-      document.getElementById('val-lyric-size').textContent = `${window.state.lyricSizePx}px`;
-      document.getElementById('val-part-size').textContent = `${window.state.partSizePx}px`;
-      document.getElementById('val-letter-spacing').textContent = `${window.state.letterSpacingEm.toFixed(2)}em`;
-      document.getElementById('val-line-height').textContent = `${window.state.lineHeightVal.toFixed(2)}`;
       renderAllOperatorViews();
     }
 
@@ -1641,7 +1679,6 @@
       const song = window.state.setlist[window.state.currentSongIndex];
       const lines = parseLyrics(song ? song.rawLyrics : '');
       let target = Math.min(Math.max(0, idx), lines.length - 1);
-      // If user clicks a blank row, snap to the next non-blank row if available
       while (target < lines.length - 1 && lines[target].type === 'BLANK') {
         target++;
       }
@@ -1662,7 +1699,6 @@
         if (lines[idx].type !== 'BLANK') nonBlankPassed++;
         idx++;
       }
-      // Skip any BLANK lines immediately following so the new view starts cleanly on content
       while (idx < lines.length && lines[idx].type === 'BLANK') {
         idx++;
       }
@@ -1734,9 +1770,8 @@
       const key = e.key;
       if (key === '1') { e.preventDefault(); setCueMode('NORMAL'); }
       else if (key === '2') { e.preventDefault(); setCueMode('STOP'); }
-      else if (key === '3') { e.preventDefault(); setCueMode('TALK'); }
-      else if (key === '4') { e.preventDefault(); setCueMode('STANDBY'); }
-      else if (key === '5') { e.preventDefault(); setCueMode('BLACKOUT'); }
+      else if (key === '3') { e.preventDefault(); setCueMode('STANDBY'); }
+      else if (key === '4') { e.preventDefault(); setCueMode('BLACKOUT'); }
       else if (key === '6' || key === 'ArrowLeft') { e.preventDefault(); prevSong(); }
       else if (key === '7' || key === 'ArrowRight') { e.preventDefault(); nextSong(); }
       else if (key === '8' || key === 'ArrowUp') { e.preventDefault(); prevLine(); }
@@ -1756,6 +1791,97 @@
     renderAllOperatorViews();
 
     setInterval(updateTimerReadoutsOnly, 100);
+  </script>
+
+  <script>
+    /* ===== Settings panel: slider sync / collapse / reset ===== */
+    (function () {
+      const LS_KEY = 'stagePrompter.settingsOpen';
+      const ranges = () => Array.from(document.querySelectorAll('input[type="range"][data-target]'));
+
+      function paint(r) {
+        const min = parseFloat(r.min), max = parseFloat(r.max), v = parseFloat(r.value);
+        const pct = max > min ? ((v - min) / (max - min)) * 100 : 0;
+        r.style.setProperty('--pct', pct + '%');
+      }
+      function syncRanges() {
+        ranges().forEach((r) => {
+          const t = document.getElementById(r.dataset.target);
+          if (t && t.value !== '') r.value = t.value;
+          paint(r);
+        });
+        const nl = document.getElementById('slider-next-lines');
+        if (nl) paint(nl);
+      }
+      function decimals(step) { const s = String(step); return s.includes('.') ? s.split('.')[1].length : 0; }
+
+      ranges().forEach((r) => {
+        const t = document.getElementById(r.dataset.target);
+        r.addEventListener('input', () => {
+          t.value = Number(r.value).toFixed(decimals(r.step));
+          window.updateTypographyInputs();
+        });
+        r.addEventListener('dblclick', () => window.resetTypo(r.dataset.target));
+        // 전역 단축키(방향키=곡/줄 이동)가 슬라이더 조작을 가로채지 않도록 차단 + Shift = 10단계
+        r.addEventListener('keydown', (e) => {
+          if (e.key.startsWith('Arrow')) {
+            e.stopPropagation();
+            if (e.shiftKey) {
+              e.preventDefault();
+              const dir = (e.key === 'ArrowRight' || e.key === 'ArrowUp') ? 1 : (e.key === 'ArrowLeft' || e.key === 'ArrowDown') ? -1 : 0;
+              const step = parseFloat(r.step) * 10 * dir;
+              const next = Math.min(parseFloat(r.max), Math.max(parseFloat(r.min), parseFloat(r.value) + step));
+              r.value = next;
+              r.dispatchEvent(new Event('input'));
+            }
+          }
+        });
+      });
+      const nl = document.getElementById('slider-next-lines');
+      if (nl) nl.addEventListener('keydown', (e) => { if (e.key.startsWith('Arrow')) e.stopPropagation(); });
+
+      window.resetTypo = function (id) {
+        const r = document.querySelector('input[type="range"][data-target="' + id + '"]');
+        const t = document.getElementById(id);
+        if (!r || !t) return;
+        t.value = Number(r.dataset.default).toFixed(decimals(r.step));
+        window.updateTypographyInputs();
+      };
+
+      /* collapse */
+      function setOpen(open) {
+        const body = document.getElementById('settings-body');
+        const caret = document.getElementById('settings-caret');
+        body.classList.toggle('is-closed', !open);
+        caret.style.transform = open ? 'rotate(90deg)' : 'none';
+        try { localStorage.setItem(LS_KEY, open ? '1' : '0'); } catch (e) {}
+        window.dispatchEvent(new Event('resize')); // 프리뷰 크기 재계산
+      }
+      window.toggleSettingsPanel = function () {
+        setOpen(document.getElementById('settings-body').classList.contains('is-closed'));
+      };
+      let saved = '0';
+      try { saved = localStorage.getItem(LS_KEY) || '0'; } catch (e) {}
+      setOpen(saved === '1');
+
+      /* summary (접힌 상태에서 현재 값 한눈에) */
+      function renderSummary() {
+        const st = window.state, el = document.getElementById('settings-summary');
+        if (!el) return;
+        const pv = st.nextPreviewEnabled !== false ? ('미리보기 ' + st.nextLinesCount + '줄') : ('동시 ' + st.multiLinesCount + '줄');
+        el.textContent = '가사 ' + st.lyricSizePx + 'px · 이름 ' + st.partSizePx + 'px · 자간 ' +
+          Number(st.letterSpacingEm || 0).toFixed(2) + ' · 행간 ' + Number(st.lineHeightVal || 1.28).toFixed(2) + ' · ' + pv;
+      }
+
+      /* 기존 함수에 후처리만 덧붙임 */
+      const _render = window.renderAllOperatorViews;
+      window.renderAllOperatorViews = function () { _render.apply(this, arguments); syncRanges(); renderSummary(); window.renderPartColorsPanel(); };
+      const _sync = window.syncInputsFromCurrentSong;
+      window.syncInputsFromCurrentSong = function () { _sync.apply(this, arguments); syncRanges(); };
+
+      syncRanges();
+      renderSummary();
+    })();
   </script>
 </body>
 </html>
