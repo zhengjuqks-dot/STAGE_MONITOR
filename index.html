@@ -65,8 +65,8 @@
 </head>
 <body class="min-h-screen lg:h-screen lg:overflow-hidden flex flex-col">
 
-  <!-- TOP CONSOLE HEADER BAR (EXACT PPT LAYOUT) -->
-  <header class="shrink-0 bg-[#0c0c10] border-b border-[#23232d] px-4 py-2 flex flex-wrap items-center justify-between gap-2">
+  <!-- TOP CONSOLE HEADER BAR -->
+  <header class="shrink-0 bg-[#0c0c10] border-b border-[#23232d] px-4 py-1.5 flex flex-wrap items-center justify-between gap-2">
     <div class="flex items-center gap-3">
       <div class="flex items-center gap-2 bg-[#15151b] border border-[#282834] px-2.5 py-1 rounded">
         <span class="w-2 h-2 rounded-full bg-emerald-400 shadow-[0_0_8px_rgba(16,185,129,0.75)]"></span>
@@ -77,7 +77,7 @@
     </div>
 
     <div class="flex flex-wrap items-center gap-2">
-      <button type="button" onclick="identifyAllMonitors()" class="console-btn h-8 px-3 rounded bg-[#11161e] hover:bg-[#19222e] border border-cyan-500/60 text-cyan-300 font-extrabold text-xs tracking-wide flex items-center gap-1.5">
+      <button type="button" onclick="identifyAllMonitors()" class="console-btn h-7 px-3 rounded bg-[#11161e] hover:bg-[#19222e] border border-cyan-500/60 text-cyan-300 font-extrabold text-xs tracking-wide flex items-center gap-1.5">
         <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3">
           <rect x="2" y="3" width="20" height="14" rx="2" />
           <path d="M12 7v6M10 9l2-2" />
@@ -87,28 +87,33 @@
 
       <div class="h-5 w-[1px] bg-[#23232d] mx-0.5 hidden sm:block"></div>
 
-      <button type="button" onclick="toggleMirror()" id="btn-mirror" class="console-btn h-8 px-3 rounded bg-[#15151b] hover:bg-[#1e1e26] border border-[#2b2b36] text-zinc-200 font-bold text-xs">
+      <button type="button" onclick="toggleMirror()" id="btn-mirror" class="console-btn h-7 px-3 rounded bg-[#15151b] hover:bg-[#1e1e26] border border-[#2b2b36] text-zinc-200 font-bold text-xs">
         좌우반전: OFF
       </button>
 
-      <label class="console-btn h-8 px-3 rounded bg-[#15151b] hover:bg-[#1e1e26] border border-[#2b2b36] text-zinc-200 font-bold text-xs flex items-center gap-1 cursor-pointer">
+      <label class="console-btn h-7 px-3 rounded bg-[#15151b] hover:bg-[#1e1e26] border border-[#2b2b36] text-zinc-200 font-bold text-xs flex items-center gap-1 cursor-pointer">
         <span>TXT 불러오기</span>
         <input type="file" accept=".txt,text/plain" onchange="importTxtFile(event)" class="hidden" />
       </label>
 
-      <button type="button" onclick="resetToNewProject()" class="console-btn h-8 px-3 rounded bg-[#15151b] hover:bg-[#1e1e26] border border-[#2b2b36] text-zinc-200 font-bold text-xs">
-        새 프로젝트
+      <button type="button" onclick="exportProjectJSON()" class="console-btn h-7 px-3 rounded bg-[#15151b] hover:bg-[#1e1e26] border border-[#2b2b36] text-zinc-200 font-bold text-xs">
+        JSON 저장
       </button>
+
+      <label class="console-btn h-7 px-3 rounded bg-[#15151b] hover:bg-[#1e1e26] border border-[#2b2b36] text-zinc-200 font-bold text-xs flex items-center gap-1 cursor-pointer">
+        <span>JSON 불러오기</span>
+        <input type="file" accept=".json,application/json" onchange="importProjectJSON(event)" class="hidden" />
+      </label>
     </div>
   </header>
 
   <!-- MAIN WORKSPACE CONTAINER -->
-  <main class="flex-1 min-h-0 flex flex-col gap-2.5 p-2.5 max-w-[1920px] w-full mx-auto">
+  <main class="flex-1 min-h-0 flex flex-col gap-2 p-2.5 max-w-[1920px] w-full mx-auto">
 
     <!-- =================================================================== -->
     <!-- TOP SECTION: 3-COLUMN LAYOUT (RAW LYRICS | 16:9 PREVIEW | CUE BANK) -->
     <!-- =================================================================== -->
-    <section class="grid grid-cols-1 lg:grid-cols-12 gap-2.5 items-stretch lg:h-[43vh] lg:min-h-[330px] lg:max-h-[410px]">
+    <section class="flex-1 min-h-0 grid grid-cols-1 lg:grid-cols-12 gap-2.5 items-stretch">
 
       <!-- 1. LEFT COLUMN (3 COLS): RAW LYRICS EDITOR -->
       <div class="lg:col-span-3 console-module p-2.5 flex flex-col min-h-0">
@@ -187,22 +192,21 @@
     </section>
 
     <!-- =================================================================== -->
-    <!-- BOTTOM SECTION: TYPOGRAPHY & COLOR (LEFT) + TIMER & OUTPUT (RIGHT)  -->
+    <!-- BOTTOM SECTION: EXACT 2-IMAGE MATCH (NO EXTRA HEADER LABEL)         -->
     <!-- =================================================================== -->
-    <section class="flex-1 min-h-0 grid grid-cols-1 lg:grid-cols-12 gap-2.5 items-stretch">
+    <section class="shrink-0 grid grid-cols-1 lg:grid-cols-12 gap-2.5 items-stretch">
 
-      <!-- LEFT 10 COLS: TYPOGRAPHY & COLOR PARAMETERS -->
-      <div class="lg:col-span-9 xl:col-span-10 console-module p-3.5 flex flex-col justify-between gap-2.5 min-h-0">
-        <span class="module-label">TYPOGRAPHY &amp; COLOR PARAMETERS</span>
+      <!-- LEFT 10 COLS: 3 SLIDERS -> BOLD & COLOR -> PART COLOR PATCH -->
+      <div class="lg:col-span-9 xl:col-span-10 console-module p-3 flex flex-col justify-between gap-2.5">
 
         <!-- Row 1: 3 Sliders -->
-        <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-2.5">
           <div class="bg-[#131319] border border-[#22222c] rounded px-3.5 py-2.5 flex flex-col gap-2">
             <div class="flex justify-between items-center text-xs">
               <span class="text-zinc-200 font-bold text-xs">가사 크기 (LYRIC)</span>
-              <span id="val-lyric-size" class="mono text-cyan-400 font-bold bg-black px-2 py-0.5 rounded border border-[#23232d] text-xs">92px</span>
+              <span id="val-lyric-size" class="mono text-cyan-400 font-bold bg-black px-2 py-0.5 rounded border border-[#23232d] text-xs">120px</span>
             </div>
-            <input type="range" id="slider-lyric-size" min="48" max="160" value="92" oninput="updateDisplaySettings()" />
+            <input type="range" id="slider-lyric-size" min="48" max="160" value="120" oninput="updateDisplaySettings()" />
           </div>
 
           <div class="bg-[#131319] border border-[#22222c] rounded px-3.5 py-2.5 flex flex-col gap-2">
@@ -223,7 +227,7 @@
         </div>
 
         <!-- Row 2: Bold Toggle + Lyric Color Presets -->
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-2.5">
           <div class="flex items-center justify-between bg-[#131319] border border-[#22222c] rounded px-4 py-2">
             <span class="text-xs font-bold text-zinc-200">사람 이름 볼드 (BOLD)</span>
             <button type="button" onclick="togglePartBold()" id="btn-part-bold" class="console-btn h-7 px-3.5 rounded text-xs font-extrabold border">BOLD: ON</button>
@@ -246,28 +250,28 @@
             <span class="module-label">PART COLOR PATCH (사람 이름별 색상)</span>
             <span class="text-[11px] text-zinc-500">[이름] 태그 자동 매핑</span>
           </div>
-          <div id="part-colors-container" class="flex flex-wrap gap-2 max-h-14 overflow-y-auto"></div>
+          <div id="part-colors-container" class="flex flex-wrap gap-2"></div>
         </div>
       </div>
 
-      <!-- RIGHT 2 COLS: TIMER STACK & SINGLE BIG STAGE OUTPUT BUTTON (EXACT PPT MATCH) -->
-      <div class="lg:col-span-3 xl:col-span-2 flex flex-col gap-2 justify-between min-h-0">
+      <!-- RIGHT 2 COLS: COMPACT TIMER STACK + STAGE OUTPUT BUTTON -->
+      <div class="lg:col-span-3 xl:col-span-2 flex flex-col gap-1.5 justify-between">
 
         <!-- Monitor Show / Fullscreen Timer Toggles -->
-        <div class="grid grid-cols-2 gap-1.5 shrink-0">
-          <button type="button" onclick="toggleShowTimer()" id="btn-show-timer" class="console-btn h-7 px-2 rounded text-[11px] font-extrabold border truncate">모니터 표시: ON</button>
-          <button type="button" onclick="toggleFullscreenTimer()" id="btn-fs-timer" class="console-btn h-7 px-2 rounded text-[11px] font-bold border truncate">전체화면 타이머: OFF</button>
+        <div class="grid grid-cols-2 gap-1.5">
+          <button type="button" onclick="toggleShowTimer()" id="btn-show-timer" class="console-btn h-7 px-2 rounded text-[10.5px] font-extrabold border truncate">모니터 표시: ON</button>
+          <button type="button" onclick="toggleFullscreenTimer()" id="btn-fs-timer" class="console-btn h-7 px-2 rounded text-[10.5px] font-bold border truncate">전체화면 타이머: OFF</button>
         </div>
 
         <!-- 3 Stacked Timer Mode Buttons -->
-        <div class="flex flex-col gap-1.5 shrink-0">
-          <button type="button" onclick="setTimerMode('CLOCK')" id="tmode-CLOCK" class="console-btn h-7 rounded text-[11px] font-extrabold border">현재시각 (CLOCK)</button>
-          <button type="button" onclick="setTimerMode('COUNTDOWN')" id="tmode-COUNTDOWN" class="console-btn h-7 rounded text-[11px] font-bold border">카운트다운 (REM)</button>
-          <button type="button" onclick="setTimerMode('ELAPSED')" id="tmode-ELAPSED" class="console-btn h-7 rounded text-[11px] font-bold border">경과시간 (ELAPSED)</button>
+        <div class="flex flex-col gap-1">
+          <button type="button" onclick="setTimerMode('CLOCK')" id="tmode-CLOCK" class="console-btn h-6 rounded text-[10.5px] font-extrabold border">현재시각 (CLOCK)</button>
+          <button type="button" onclick="setTimerMode('COUNTDOWN')" id="tmode-COUNTDOWN" class="console-btn h-6 rounded text-[10.5px] font-bold border">카운트다운 (REM)</button>
+          <button type="button" onclick="setTimerMode('ELAPSED')" id="tmode-ELAPSED" class="console-btn h-6 rounded text-[10.5px] font-bold border">경과시간 (ELAPSED)</button>
         </div>
 
         <!-- Digital Clock / Timer Readout Box -->
-        <div class="bg-[#09090c] border border-[#23232d] rounded px-2.5 py-2 flex flex-col items-center justify-center gap-1 shrink-0">
+        <div class="bg-[#09090c] border border-[#23232d] rounded px-2.5 py-2 flex flex-col items-center justify-center gap-1">
           <div id="operator-timer-readout" class="mono text-3xl font-extrabold text-white tracking-wider leading-none">00:00:00</div>
           <div id="timer-control-bar" class="flex items-center justify-center gap-1 w-full pt-1">
             <div id="countdown-inputs" class="flex items-center gap-1 bg-[#121217] border border-[#262632] px-1.5 py-0.5 rounded">
@@ -280,8 +284,8 @@
           </div>
         </div>
 
-        <!-- Large Stage Output Button (Fills remaining bottom height cleanly) -->
-        <button type="button" onclick="openDisplayPickerModal()" class="console-btn flex-1 min-h-[64px] py-2.5 px-3 rounded-md bg-cyan-500 hover:bg-cyan-400 text-black flex flex-col items-center justify-center gap-1 shadow-[0_0_20px_rgba(6,182,212,0.28)]">
+        <!-- Stage Output Button -->
+        <button type="button" onclick="openDisplayPickerModal()" class="console-btn py-3 px-3 rounded-md bg-cyan-500 hover:bg-cyan-400 text-black flex flex-col items-center justify-center gap-0.5 shadow-[0_0_20px_rgba(6,182,212,0.28)]">
           <div class="flex items-center gap-1.5 font-black text-sm">
             <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
               <rect x="2" y="3" width="20" height="14" rx="2" />
@@ -361,7 +365,7 @@
         currentLineIndex: 0,
         cueMode: 'NORMAL',
         mirror: false,
-        lyricSizePx: 92,
+        lyricSizePx: 120,
         partSizePx: 56,
         partBold: true,
         lyricColor: '#FFFFFF',
@@ -750,8 +754,7 @@
         `;
       }
 
-      // Exact px calibrated to 1920px stage width so Preview & External Monitor match 1:1
-      const activeLyricPx = ((st.lyricSizePx || 92) * scale).toFixed(2);
+      const activeLyricPx = ((st.lyricSizePx || 120) * scale).toFixed(2);
       const activePartPx = ((st.partSizePx || 56) * scale).toFixed(2);
       const nextLyricPx = (activeLyricPx * 0.62).toFixed(2);
       const nextPartPx = (activePartPx * 0.65).toFixed(2);
@@ -839,7 +842,7 @@
     }
 
     // =========================================================================
-    // EXTERNAL STAGE WINDOW LAUNCH (AUTO FULLSCREEN ON TARGET MONITOR) & SYNC
+    // EXTERNAL STAGE WINDOW LAUNCH & SYNC
     // =========================================================================
     let stageWindowRef = null;
     const syncChannel = ('BroadcastChannel' in window)
@@ -1052,7 +1055,7 @@
         return;
       }
 
-      const activeLyricPx = ((st.lyricSizePx || 92) * scale).toFixed(2);
+      const activeLyricPx = ((st.lyricSizePx || 120) * scale).toFixed(2);
       const activePartPx = ((st.partSizePx || 56) * scale).toFixed(2);
       const nextLyricPx = (activeLyricPx * 0.62).toFixed(2);
       const nextPartPx = (activePartPx * 0.65).toFixed(2);
@@ -1156,7 +1159,7 @@
     }
 
     // =========================================================================
-    // TXT FILE IMPORT & NEW PROJECT RESET
+    // TXT & JSON IMPORT/EXPORT
     // =========================================================================
     function importTxtFile(event) {
       const file = event.target.files[0];
@@ -1218,12 +1221,38 @@
       event.target.value = '';
     }
 
-    function resetToNewProject() {
-      state = createFreshInitialState();
-      renderSetlistPanel();
-      renderPartColorsPanel();
-      syncInputsFromCurrentSong();
-      renderAllOperatorViews();
+    function exportProjectJSON() {
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `STAGE_SETLIST_${new Date().toISOString().slice(0, 10)}.json`;
+      a.click();
+    }
+
+    function importProjectJSON(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        try {
+          const parsed = JSON.parse(e.target.result);
+          if (parsed && Array.isArray(parsed.setlist) && parsed.setlist.length > 0) {
+            state = { ...createFreshInitialState(), ...parsed };
+            state.currentSongIndex = 0;
+            state.currentLineIndex = 0;
+            renderSetlistPanel();
+            renderPartColorsPanel();
+            syncInputsFromCurrentSong();
+            renderAllOperatorViews();
+          } else {
+            alert('올바른 세트리스트 JSON 파일이 아닙니다.');
+          }
+        } catch (err) {
+          alert('JSON 파일 파싱 오류: ' + err.message);
+        }
+      };
+      reader.readAsText(file, 'UTF-8');
+      event.target.value = '';
     }
 
     // =========================================================================
@@ -1279,32 +1308,32 @@
       if (btnMirror) {
         btnMirror.textContent = `좌우반전: ${state.mirror ? 'ON' : 'OFF'}`;
         btnMirror.className = state.mirror
-          ? 'console-btn h-8 px-3 rounded bg-cyan-500 text-black font-extrabold text-xs'
-          : 'console-btn h-8 px-3 rounded bg-[#15151b] hover:bg-[#1e1e26] border border-[#2b2b36] text-zinc-200 font-bold text-xs';
+          ? 'console-btn h-7 px-3 rounded bg-cyan-500 text-black font-extrabold text-xs'
+          : 'console-btn h-7 px-3 rounded bg-[#15151b] hover:bg-[#1e1e26] border border-[#2b2b36] text-zinc-200 font-bold text-xs';
       }
 
       const btnShowTimer = document.getElementById('btn-show-timer');
       if (btnShowTimer) {
         btnShowTimer.textContent = `모니터 표시: ${state.showTimerOnMonitor ? 'ON' : 'OFF'}`;
         btnShowTimer.className = state.showTimerOnMonitor
-          ? 'console-btn h-7 px-2 rounded text-[11px] font-extrabold border border-emerald-400 bg-emerald-500 text-black truncate'
-          : 'console-btn h-7 px-2 rounded text-[11px] font-bold border border-[#2b2b37] bg-[#16161d] text-zinc-400 truncate';
+          ? 'console-btn h-7 px-2 rounded text-[10.5px] font-extrabold border border-emerald-400 bg-emerald-500 text-black truncate'
+          : 'console-btn h-7 px-2 rounded text-[10.5px] font-bold border border-[#2b2b37] bg-[#16161d] text-zinc-400 truncate';
       }
 
       const btnFsTimer = document.getElementById('btn-fs-timer');
       if (btnFsTimer) {
         btnFsTimer.textContent = `전체화면 타이머: ${state.fullscreenTimer ? 'ON' : 'OFF'}`;
         btnFsTimer.className = state.fullscreenTimer
-          ? 'console-btn h-7 px-2 rounded text-[11px] font-extrabold border border-amber-300 bg-amber-500 text-black truncate'
-          : 'console-btn h-7 px-2 rounded text-[11px] font-bold border border-[#2b2b37] bg-[#16161d] text-zinc-400 truncate';
+          ? 'console-btn h-7 px-2 rounded text-[10.5px] font-extrabold border border-amber-300 bg-amber-500 text-black truncate'
+          : 'console-btn h-7 px-2 rounded text-[10.5px] font-bold border border-[#2b2b37] bg-[#16161d] text-zinc-400 truncate';
       }
 
       ['CLOCK', 'COUNTDOWN', 'ELAPSED'].forEach((tm) => {
         const b = document.getElementById(`tmode-${tm}`);
         if (!b) return;
         b.className = state.timerMode === tm
-          ? 'console-btn h-7 rounded text-[11px] font-extrabold border border-cyan-400 bg-cyan-500 text-black'
-          : 'console-btn h-7 rounded text-[11px] font-bold border border-[#2b2b37] bg-[#15151b] text-zinc-400 hover:bg-[#1e1e26]';
+          ? 'console-btn h-6 rounded text-[10.5px] font-extrabold border border-cyan-400 bg-cyan-500 text-black'
+          : 'console-btn h-6 rounded text-[10.5px] font-bold border border-[#2b2b37] bg-[#15151b] text-zinc-400 hover:bg-[#1e1e26]';
       });
 
       const controlBar = document.getElementById('timer-control-bar');
@@ -1525,7 +1554,7 @@
     }
 
     function updateDisplaySettings() {
-      state.lyricSizePx = parseInt(document.getElementById('slider-lyric-size').value, 10) || 92;
+      state.lyricSizePx = parseInt(document.getElementById('slider-lyric-size').value, 10) || 120;
       state.partSizePx = parseInt(document.getElementById('slider-part-size').value, 10) || 56;
       state.nextLinesCount = parseInt(document.getElementById('slider-next-lines').value, 10) || 0;
 
