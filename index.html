@@ -72,7 +72,7 @@
         <span class="w-2 h-2 rounded-full bg-emerald-400 shadow-[0_0_8px_rgba(16,185,129,0.75)]"></span>
         <span class="mono font-extrabold tracking-wider text-xs text-zinc-100">STAGE PROMPTER PRO</span>
       </div>
-      <span class="px-2 py-0.5 rounded bg-[#15151b] border border-[#23232d] text-zinc-400 mono text-[11px] font-bold">CONSOLE v3.1</span>
+      <span class="px-2 py-0.5 rounded bg-[#15151b] border border-[#23232d] text-zinc-400 mono text-[11px] font-bold">CONSOLE v3.2</span>
       <span id="active-output-monitor-badge" class="hidden sm:inline-block mono text-[10.5px] font-bold px-2 py-0.5 rounded bg-[#15151b] text-zinc-500 border border-[#23232d]">OUT: 미연결</span>
     </div>
 
@@ -108,7 +108,7 @@
 
       <!-- 1. LEFT COLUMN (3 COLS): RAW LYRICS EDITOR + TEXT ALIGNMENT BAR -->
       <div class="lg:col-span-3 console-module p-2.5 flex flex-col gap-2 min-h-0">
-        <textarea id="edit-song-lyrics" oninput="updateCurrentSongLyrics()" placeholder="--- [VERSE 1] ---&#10;[서연] 차가운 바람이 창가를 스칠 때&#10;[지훈] 아무 말 없이 너의 곁을 지켰어" class="w-full flex-1 min-h-[180px] bg-[#08080b] border border-[#22222c] rounded p-2.5 text-xs font-medium text-zinc-100 leading-relaxed focus:border-cyan-500 outline-none resize-none mono"></textarea>
+        <textarea id="edit-song-lyrics" oninput="updateCurrentSongLyrics()" placeholder="--- [VERSE 1] ---&#10;[서연] 차가운 바람이 창가를 스칠 때&#10;[지훈] 아무 말 없이 너의 곁을 지켰어&#10;&#10;[민수] 엔터로 빈 줄을 넣으면 화면에도 여백이 생깁니다" class="w-full flex-1 min-h-[180px] bg-[#08080b] border border-[#22222c] rounded p-2.5 text-xs font-medium text-zinc-100 leading-relaxed focus:border-cyan-500 outline-none resize-none mono"></textarea>
 
         <!-- TEXT ALIGNMENT CONTROL BAR -->
         <div class="shrink-0 bg-[#121218] border border-[#22222c] rounded p-1.5 flex items-center justify-center">
@@ -411,8 +411,9 @@
             rawLyrics: `--- [VERSE 1] ---
 [지훈] 상단 'TXT 불러오기'로 가사를 불러오거나 좌측 창에 입력하세요
 [서연] 프리뷰와 외부 모니터 화면은 항상 1:1 동일 비율로 송출됩니다
+
 --- [CHORUS] ---
-[민수] 시간이 흘러도 변하지 않는 건
+[민수] 엔터로 빈 줄을 넣으면 실제 화면에서도 간격이 반영됩니다
 [ALL] 너를 향한 나의 진심뿐이야`
           }
         ],
@@ -701,12 +702,20 @@
       return { text: formatMMSS(elapsedSec), label: 'ELAPSED', colorHex: '#FFFFFF', isEightChars: false };
     }
 
+    // =========================================================================
+    // LYRICS PARSER (PRESERVES INTENTIONAL BLANK LINES BETWEEN STANZAS)
+    // =========================================================================
     function parseLyrics(rawText) {
-      const lines = (rawText || '').split('\n');
+      const normalized = String(rawText || '').replace(/\r\n/g, '\n');
+      const rawLines = normalized.split('\n');
       const result = [];
-      lines.forEach((raw) => {
+
+      rawLines.forEach((raw) => {
         const trimmed = raw.trim();
-        if (!trimmed) return;
+        if (!trimmed) {
+          result.push({ type: 'BLANK', part: '', text: '' });
+          return;
+        }
         const secMatch = trimmed.match(/^-{2,}\s*(.+?)\s*-{2,}$/);
         if (secMatch) { result.push({ type: 'SECTION', part: '', text: secMatch[1] }); return; }
         const bracketMatch = trimmed.match(/^\[([^\]]+)\]\s*(.*)$/);
@@ -715,6 +724,11 @@
         if (colonMatch) { result.push({ type: 'LYRIC', part: colonMatch[1].trim(), text: colonMatch[2].trim() }); return; }
         result.push({ type: 'LYRIC', part: '', text: trimmed });
       });
+
+      // Trim leading & trailing BLANK items so start/end don't sit on empty rows
+      while (result.length > 0 && result[0].type === 'BLANK') result.shift();
+      while (result.length > 0 && result[result.length - 1].type === 'BLANK') result.pop();
+
       return result.length > 0 ? result : [{ type: 'LYRIC', part: '', text: '(가사를 입력하세요)' }];
     }
 
@@ -853,6 +867,10 @@
       ].filter(Boolean).join(' ');
 
       const renderActiveRow = (item) => {
+        if (item.type === 'BLANK') {
+          const blankH = (Number(activeLyricPx) * 0.75 * lineScaleFactor).toFixed(2);
+          return `<div style="width:100%; height:${blankH}px; flex-shrink:0;" aria-hidden="true"></div>`;
+        }
         if (item.type === 'SECTION') {
           return `
             <div style="width:100%; text-align:${textAlignVal}; padding:${(safeW * 0.008).toFixed(2)}px 0;">
@@ -873,6 +891,10 @@
       };
 
       const renderUpcomingRow = (item) => {
+        if (item.type === 'BLANK') {
+          const blankH = (Number(nextLyricPx) * 0.75 * lineScaleFactor).toFixed(2);
+          return `<div style="width:100%; height:${blankH}px; flex-shrink:0;" aria-hidden="true"></div>`;
+        }
         if (item.type === 'SECTION') {
           return `
             <div style="width:100%; text-align:${textAlignVal}; opacity:0.5;">
@@ -897,22 +919,44 @@
 
       if (isPreviewOn) {
         const currentItem = lines[safeLineIdx];
-        const upcomingItems = lines.slice(safeLineIdx + 1, safeLineIdx + 1 + (st.nextLinesCount || 0));
+        // Collect upcoming items counting actual non-blank lines up to nextLinesCount, while keeping BLANK gaps between them
+        const targetNext = st.nextLinesCount || 0;
+        const upcomingItems = [];
+        let nonBlankSeen = 0;
+        for (let i = safeLineIdx + 1; i < lines.length && nonBlankSeen < targetNext; i++) {
+          upcomingItems.push(lines[i]);
+          if (lines[i].type !== 'BLANK') nonBlankSeen++;
+        }
+
         centerStageHTML = `
           ${renderActiveRow(currentItem)}
           ${upcomingItems.length > 0 ? `<div style="display:flex; flex-direction:column; gap:${upcomingStackGap}px; padding-top:${upcomingPadTop}px;">${upcomingItems.map(renderUpcomingRow).join('')}</div>` : ''}
         `;
         progressPct = lines.length > 1 ? Math.round(((safeLineIdx + 1) / lines.length) * 100) : 100;
       } else {
+        // Multi-line block mode: collect N non-blank lines while preserving BLANK spacers inside the block
         const blockCount = Math.max(1, Number(st.multiLinesCount) || 4);
-        const activeItems = lines.slice(safeLineIdx, safeLineIdx + blockCount);
+        const activeItems = [];
+        let nonBlankSeen = 0;
+        let lastTakenIdx = safeLineIdx;
+        for (let i = safeLineIdx; i < lines.length && nonBlankSeen < blockCount; i++) {
+          if (activeItems.length === 0 && lines[i].type === 'BLANK') continue;
+          activeItems.push(lines[i]);
+          lastTakenIdx = i;
+          if (lines[i].type !== 'BLANK') nonBlankSeen++;
+        }
+        // Remove any trailing blank item at the end of a page block
+        while (activeItems.length > 0 && activeItems[activeItems.length - 1].type === 'BLANK') {
+          activeItems.pop();
+        }
+
         const multiRowGap = (safeW * 0.012 * lineScaleFactor).toFixed(2);
         centerStageHTML = `
           <div style="display:flex; flex-direction:column; gap:${multiRowGap}px; width:100%;">
             ${activeItems.map(renderActiveRow).join('')}
           </div>
         `;
-        const endShownIdx = Math.min(lines.length, safeLineIdx + blockCount);
+        const endShownIdx = Math.min(lines.length, lastTakenIdx + 1);
         progressPct = lines.length > 0 ? Math.round((endShownIdx / lines.length) * 100) : 100;
       }
 
@@ -1310,13 +1354,30 @@
       if (linesListEl) {
         const blockLen = isPreviewOn ? 1 : Math.max(1, Number(window.state.multiLinesCount) || 4);
         const activeStart = window.state.currentLineIndex;
-        const activeEnd = activeStart + blockLen - 1;
+        let activeEnd = activeStart;
+        if (isPreviewOn) {
+          activeEnd = activeStart;
+        } else {
+          let seen = 0;
+          for (let i = activeStart; i < parsed.length && seen < blockLen; i++) {
+            activeEnd = i;
+            if (parsed[i].type !== 'BLANK') seen++;
+          }
+        }
 
         linesListEl.innerHTML = parsed.map((item, idx) => {
-          const isCurrent = idx >= activeStart && idx <= activeEnd;
+          const isCurrent = idx >= activeStart && idx <= activeEnd && item.type !== 'BLANK';
           const rowBg = isCurrent
             ? 'bg-cyan-500/15 border border-cyan-500/70'
             : 'hover:bg-[#15151d] border border-transparent';
+
+          if (item.type === 'BLANK') {
+            return `
+              <div onclick="jumpToLine(${idx})" id="cue-row-${idx}" class="px-2 py-0.5 rounded cursor-pointer text-[10px] mono text-zinc-600 italic ${rowBg}">
+                <span class="text-zinc-600 mr-1.5">${pad2(idx + 1)}</span> ↵ (빈 줄 여백)
+              </div>
+            `;
+          }
           if (item.type === 'SECTION') {
             return `
               <div onclick="jumpToLine(${idx})" id="cue-row-${idx}" class="px-2 py-0.5 rounded cursor-pointer text-[11px] mono text-amber-400 font-bold ${rowBg}">
@@ -1576,17 +1637,38 @@
       renderAllOperatorViews();
     }
 
-    function jumpToLine(idx) { window.state.currentLineIndex = idx; renderAllOperatorViews(); }
+    function jumpToLine(idx) {
+      const song = window.state.setlist[window.state.currentSongIndex];
+      const lines = parseLyrics(song ? song.rawLyrics : '');
+      let target = Math.min(Math.max(0, idx), lines.length - 1);
+      // If user clicks a blank row, snap to the next non-blank row if available
+      while (target < lines.length - 1 && lines[target].type === 'BLANK') {
+        target++;
+      }
+      window.state.currentLineIndex = target;
+      renderAllOperatorViews();
+    }
 
     function nextLine() {
       const song = window.state.setlist[window.state.currentSongIndex];
       const lines = parseLyrics(song ? song.rawLyrics : '');
-      const step = (window.state.nextPreviewEnabled !== false)
-        ? 1
-        : Math.max(1, Number(window.state.multiLinesCount) || 4);
+      const isPreviewOn = window.state.nextPreviewEnabled !== false;
+      const targetNonBlankSteps = isPreviewOn ? 1 : Math.max(1, Number(window.state.multiLinesCount) || 4);
 
-      if (window.state.currentLineIndex + step < lines.length) {
-        window.state.currentLineIndex += step;
+      let idx = window.state.currentLineIndex;
+      let nonBlankPassed = 0;
+
+      while (idx < lines.length && nonBlankPassed < targetNonBlankSteps) {
+        if (lines[idx].type !== 'BLANK') nonBlankPassed++;
+        idx++;
+      }
+      // Skip any BLANK lines immediately following so the new view starts cleanly on content
+      while (idx < lines.length && lines[idx].type === 'BLANK') {
+        idx++;
+      }
+
+      if (idx < lines.length) {
+        window.state.currentLineIndex = idx;
       } else if (window.state.currentSongIndex < window.state.setlist.length - 1) {
         window.state.currentSongIndex++;
         window.state.currentLineIndex = 0;
@@ -1597,18 +1679,42 @@
     }
 
     function prevLine() {
-      const step = (window.state.nextPreviewEnabled !== false)
-        ? 1
-        : Math.max(1, Number(window.state.multiLinesCount) || 4);
+      const song = window.state.setlist[window.state.currentSongIndex];
+      const lines = parseLyrics(song ? song.rawLyrics : '');
+      const isPreviewOn = window.state.nextPreviewEnabled !== false;
+      const targetNonBlankSteps = isPreviewOn ? 1 : Math.max(1, Number(window.state.multiLinesCount) || 4);
 
       if (window.state.currentLineIndex > 0) {
-        window.state.currentLineIndex = Math.max(0, window.state.currentLineIndex - step);
+        let idx = window.state.currentLineIndex - 1;
+        let nonBlankPassed = 0;
+        while (idx > 0) {
+          if (lines[idx].type !== 'BLANK') {
+            nonBlankPassed++;
+            if (nonBlankPassed >= targetNonBlankSteps) break;
+          }
+          idx--;
+        }
+        while (idx < lines.length - 1 && lines[idx].type === 'BLANK') {
+          idx++;
+        }
+        window.state.currentLineIndex = Math.max(0, idx);
       } else if (window.state.currentSongIndex > 0) {
         window.state.currentSongIndex--;
         const prevSongObj = window.state.setlist[window.state.currentSongIndex];
         const prevLines = parseLyrics(prevSongObj ? prevSongObj.rawLyrics : '');
-        const lastPageStart = Math.floor(Math.max(0, prevLines.length - 1) / step) * step;
-        window.state.currentLineIndex = lastPageStart;
+        let idx = prevLines.length - 1;
+        let nonBlankPassed = 0;
+        while (idx > 0) {
+          if (prevLines[idx].type !== 'BLANK') {
+            nonBlankPassed++;
+            if (nonBlankPassed >= targetNonBlankSteps) break;
+          }
+          idx--;
+        }
+        while (idx < prevLines.length - 1 && prevLines[idx].type === 'BLANK') {
+          idx++;
+        }
+        window.state.currentLineIndex = Math.max(0, idx);
         renderSetlistPanel();
         syncInputsFromCurrentSong();
       }
